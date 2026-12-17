@@ -18,10 +18,12 @@
 
 | 平台 | 安装方式 | 开始 / 结束录音 |
 | --- | --- | --- |
-| macOS 13 及以上 · Apple 芯片和 Intel | [下载通用版 DMG](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/MicWink-0.1.46-macOS-universal.dmg)，打开后将「速纪.app」拖入「应用程序」。 | ⌥ R |
-| Windows x64 · 预览版 | [下载自包含 ZIP](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/MicWink-0.1.1-Windows-x64.zip)，完整解压后运行「速纪」目录下的 MicWink.exe。 | Alt + R |
+| macOS 13 及以上 · Apple 芯片和 Intel | [下载通用版 DMG](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17-bilingual/MicWink-0.1.47-macOS-universal.dmg)，打开后将「速纪.app」拖入「应用程序」。 | ⌥ R |
+| Windows x64 · 预览版 | [下载自包含 ZIP](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17-bilingual/MicWink-0.1.2-Windows-x64.zip)，完整解压后运行「速纪」目录下的 MicWink.exe。 | Alt + R |
 
-两个发布包均内置 Paraformer 中文离线转写模型。应用界面为简体中文。Mac 版使用本机临时签名，未经 Apple 公证。Windows 版未签名。下载后可核对 [SHA-256 校验值](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/SHA256SUMS.txt)。
+**界面支持简体中文和英文。** 默认跟随系统，中文系统显示简体中文，其他系统显示英文。Mac 在应用菜单的「界面语言 / Language」中切换，Windows 在「模型配置 → Language / 语言」中切换，退出并重新打开后生效。内置纪要提示词随界面切换，已有会议和自定义提示词保留原文。
+
+两个发布包均内置 Paraformer 中文离线转写模型。Mac 版使用本机临时签名，未经 Apple 公证。Windows 版未签名。下载后可核对 [SHA-256 校验值](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17-bilingual/SHA256SUMS.txt)。
 
 ## 界面预览
 
@@ -50,7 +52,7 @@ macOS 实机界面，使用虚构的「春日市集筹备会」演示。 点击�
 
 | 平台 | macOS | Windows |
 | --- | --- | --- |
-| 源码 | [macOS/](macOS/) · 0.1.46 | [Windows/](Windows/) · 0.1.1 预览版 |
+| 源码 | [macOS/](macOS/) · 0.1.47 | [Windows/](Windows/) · 0.1.2 预览版 |
 | 界面 | Swift、AppKit 和 WebKit | C#、.NET 10 和 WPF |
 | 构建目标 | macOS 13+，Intel 和 Apple 芯片 | 默认 Windows x64 |
 | 录音快捷键 | ⌥ R | Alt + R |

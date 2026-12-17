@@ -9,12 +9,14 @@ app="$work/MeetingTests.app/Contents";mkdir -p "$app/MacOS" "$app/Resources"
 cp Info.plist "$app/Info.plist"; /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier local.micwink.community.tests' "$app/Info.plist"
 cp Resources/settings.* Tests/Fixtures/probe.wav Tests/Fixtures/*.mp4 "$app/Resources/"
 cp -R Resources/*.lproj Resources/water "$app/Resources/"
-swiftc "${swift_flags[@]}" -target "$(uname -m)-apple-macosx$MACOSX_DEPLOYMENT_TARGET" -D MICWINK_EXPERIMENTAL_IME -Osize -whole-module-optimization Sources/Desktop.swift Sources/MediaImport.swift Sources/CLISetup.swift Sources/AutomaticMinutes.swift Sources/CardHost.swift Sources/MinutesReport.swift Sources/MinutesRevision.swift Sources/ReportExport.swift Sources/Provider.swift Sources/CLIDiscovery.swift Sources/GlassDialog.swift Sources/Store.swift Sources/Panel.swift Sources/Shortcut.swift Sources/LocalSpeech.swift Sources/DoubaoProbe.swift Sources/DoubaoHistory.swift Tests/MediaImportChecks.swift Tests/Checks.swift -o "$app/MacOS/MeetingNotes"
-bash LocalASR/build.sh "$app"
+swiftc "${swift_flags[@]}" -target "$(uname -m)-apple-macosx$MACOSX_DEPLOYMENT_TARGET" -D MICWINK_EXPERIMENTAL_IME -Osize -whole-module-optimization Sources/AppLanguage.swift Sources/Desktop.swift Sources/MediaImport.swift Sources/CLISetup.swift Sources/AutomaticMinutes.swift Sources/CardHost.swift Sources/MinutesReport.swift Sources/MinutesRevision.swift Sources/ReportExport.swift Sources/Provider.swift Sources/CLIDiscovery.swift Sources/GlassDialog.swift Sources/Store.swift Sources/Panel.swift Sources/Shortcut.swift Sources/LocalSpeech.swift Sources/DoubaoProbe.swift Sources/DoubaoHistory.swift Tests/MediaImportChecks.swift Tests/EnglishChecks.swift Tests/Checks.swift -o "$app/MacOS/MeetingNotes"
+# Missing-model and installation cases run before the bundled-model check.
+MICWINK_PARAFORMER_MODEL="" bash LocalASR/build.sh "$app"
 codesign --force --sign - "$work/MeetingTests.app"
 python3 Tests/backend.py "$work/port" & server=$!;trap 'kill "$server" 2>/dev/null || true' EXIT
 for ((i=0;i<80;i++)); do test -s "$work/port" && break; sleep .05; done
-"$app/MacOS/MeetingNotes" "$work" "$(cat "$work/port")"
+"$app/MacOS/MeetingNotes" "$work" "$(cat "$work/port")" -MicWinkLanguage zh
+"$app/MacOS/MeetingNotes" --english "$work/english" -MicWinkLanguage en
 
 python3 - "$app/MacOS/MeetingNotes" "$work" <<'PYBENCH'
 import subprocess,sys,time,statistics

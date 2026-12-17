@@ -1,3 +1,4 @@
+using static MicWink.AppLanguage;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -20,10 +21,11 @@ internal static class Program
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.DispatcherUnhandledException += (_, error) =>
         {
-            MessageBox.Show(error.Exception.Message, "速纪", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(error.Exception.Message, Tr("速纪", "MicWink"), MessageBoxButton.OK, MessageBoxImage.Warning);
             error.Handled = true;
         };
         var library = new Library(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "MicWink"));
+        AppLanguage.Initialize(library.Preferences().InterfaceLanguage);
         var background = args.Contains("--background", StringComparer.OrdinalIgnoreCase);
         var window = new RecorderWindow(library);
         app.MainWindow = window;

@@ -1,3 +1,4 @@
+using static MicWink.AppLanguage;
 using System.Text.Json;
 
 namespace MicWink;
@@ -18,8 +19,8 @@ public record Hotkey(uint Modifiers = 1, uint Key = 0x52, bool Enabled = true)
             {
                 >= 0x30 and <= 0x5A => ((char)Key).ToString(),
                 >= 0x70 and <= 0x87 => $"F{Key - 0x6F}",
-                0x20 => "空格", 0x25 => "←", 0x26 => "↑", 0x27 => "→", 0x28 => "↓",
-                _ => $"键 {Key}"
+                0x20 => Tr("空格", "Space"), 0x25 => "←", 0x26 => "↑", 0x27 => "→", 0x28 => "↓",
+                _ => Tr($"键 {Key}", $"Key {Key}")
             });
             return string.Join(" + ", names);
         }
@@ -39,6 +40,7 @@ public record ModelSettings(string Mode = "none", string Executable = "", string
 
 public record Preferences
 {
+    public string InterfaceLanguage { get; init; } = "system";
     public int MinimumSeconds { get; init; } = 5;
     public bool AutomaticMinutes { get; init; } = true;
     public bool Notifications { get; init; } = true;
@@ -54,15 +56,15 @@ public enum MeetingState { Recording, Saved, Processing, Transcribed, Completed 
 public record Meeting(Guid Id, DateTimeOffset Started, double Seconds = 0,
     MeetingState State = MeetingState.Recording, DateTimeOffset? AutoAfter = null, string Error = "")
 {
-    public string Title => $"会议 · {Started.ToLocalTime():M月d日 HH:mm}";
+    public string Title => Tr($"会议 · {Started.ToLocalTime():M月d日 HH:mm}", $"Meeting · {Started.ToLocalTime().ToString("MMM d HH:mm", System.Globalization.CultureInfo.InvariantCulture)}");
     public string StateText => State switch
     {
-        MeetingState.Recording => "录音中",
-        MeetingState.Processing => "处理中",
-        MeetingState.Transcribed => "已转写",
-        MeetingState.Completed => "纪要已完成",
-        _ when AutoAfter.HasValue => "等待自动处理",
-        _ => "待转写"
+        MeetingState.Recording => Tr("录音中", "Recording"),
+        MeetingState.Processing => Tr("处理中", "Processing"),
+        MeetingState.Transcribed => Tr("已转写", "Transcribed"),
+        MeetingState.Completed => Tr("纪要已完成", "Minutes ready"),
+        _ when AutoAfter.HasValue => Tr("等待自动处理", "Queued"),
+        _ => Tr("待转写", "Ready to transcribe")
     };
 }
 
@@ -90,9 +92,9 @@ public sealed class Library
     public void PublishMinutes(Meeting meeting, string original, string text, MinutesRevision revision)
     {
         var id = meeting.Id;
-        if (string.IsNullOrWhiteSpace(text)) throw new InvalidOperationException("请填写纪要内容。");
+        if (string.IsNullOrWhiteSpace(text)) throw new InvalidOperationException(Tr("请填写纪要内容。", "Enter some minutes first."));
         if (Find(id) == null || CurrentMinutes(id) != original)
-            throw new InvalidOperationException("纪要已更新，请先复制修改，再打开最新版本。");
+            throw new InvalidOperationException(Tr("纪要已更新，请先复制修改，再打开最新版本。", "Minutes have changed. Copy your edits and open the latest version."));
         var files = new (string Path, string Content)[]
         {
             (Report(id), MicWink.Report.Html(meeting, text)),

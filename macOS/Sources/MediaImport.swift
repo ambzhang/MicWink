@@ -9,7 +9,7 @@ enum MediaImport {
     static func save(_ url: URL, in store: Store, progress: @Sendable (Int) -> Void) async throws -> String {
         try Task.checkCancellation()
         guard url.isFileURL, (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true else {
-            throw Problem("请选择本机可读取的音频或视频文件。")
+            throw Problem(L("请选择本机可读取的音频或视频文件。", "Choose a readable local audio or video file."))
         }
         let asset = AVURLAsset(url: url, options: [AVURLAssetReferenceRestrictionsKey: AVAssetReferenceRestrictions.forbidAll.rawValue])
         let tracks: [AVAssetTrack]
@@ -18,9 +18,9 @@ enum MediaImport {
             tracks = try await asset.loadTracks(withMediaType: .audio)
             video = try await !asset.loadTracks(withMediaType: .video).isEmpty
         } catch {
-            throw Problem("无法打开这个文件，请确认文件完整，或转换为 M4A、WAV、MP4 后重试。")
+            throw Problem(L("无法打开这个文件，请确认文件完整，或转换为 M4A、WAV、MP4 后重试。", "Couldn’t open the file. Check it or convert it to M4A, WAV or MP4."))
         }
-        guard !tracks.isEmpty else { throw Problem("文件里没有音轨，请选择带声音的视频或音频文件。") }
+        guard !tracks.isEmpty else { throw Problem(L("文件里没有音轨，请选择带声音的视频或音频文件。", "No audio track found. Choose media with sound.")) }
         let seconds = (try? await asset.load(.duration).seconds) ?? 0
         try Task.checkCancellation()
         let scratch = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask,
@@ -34,9 +34,9 @@ enum MediaImport {
         try Task.checkCancellation()
         let audio = try AVAudioFile(forReading: file)
         guard frames > 0, audio.length == frames, audio.fileFormat.sampleRate == 16000,
-              audio.fileFormat.channelCount == 1 else { throw Problem("没有读到完整音频，请检查文件后重试。") }
+              audio.fileFormat.channelCount == 1 else { throw Problem(L("没有读到完整音频，请检查文件后重试。", "Incomplete audio. Check the file and try again.")) }
         let title = url.deletingPathExtension().lastPathComponent.components(separatedBy: .newlines).joined(separator: " ").clean
-        let meta: Obj = ["id": id, "title": title.isEmpty ? "导入的会议" : title,
+        let meta: Obj = ["id": id, "title": title.isEmpty ? L("导入的会议", "Imported meeting") : title,
                          "time": Date().timeIntervalSince1970, "duration": Double(frames) / 16000,
                          "status": "待转写", "importedName": url.lastPathComponent, "mediaKind": video ? "video" : "audio"]
         try writeObj(meta, folder.appendingPathComponent("meeting.json"))
@@ -53,14 +53,14 @@ enum MediaImport {
                              AVLinearPCMIsBigEndianKey: false, AVLinearPCMIsNonInterleaved: false]
         let output = AVAssetReaderAudioMixOutput(audioTracks: tracks, audioSettings: settings)
         output.alwaysCopiesSampleData = false
-        let unsupported = Problem("无法解码音轨，请使用未加密的文件，或转换为 WAV、M4A 后重试。")
+        let unsupported = Problem(L("无法解码音轨，请使用未加密的文件，或转换为 WAV、M4A 后重试。", "Couldn’t decode this track. Try an unencrypted file, WAV or M4A."))
         guard reader.canAdd(output) else { throw unsupported }
         reader.add(output)
         guard reader.startReading() else { throw unsupported }
         defer { if reader.status == .reading { reader.cancelReading() } }
         let sink = try AVAudioFile(forWriting: url, settings: settings, commonFormat: .pcmFormatInt16, interleaved: true)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: sink.processingFormat, frameCapacity: 8192) else {
-            throw Problem("无法创建音频缓冲区。")
+            throw Problem(L("无法创建音频缓冲区。", "Couldn’t create an audio buffer."))
         }
         var total: Int64 = 0
         var sent = 0
@@ -109,19 +109,19 @@ extension Desktop {
     }
 
     func chooseMedia() async throws -> String {
-        guard mediaTask == nil else { throw Problem("正在提取音频，请等当前文件导入完成。") }
+        guard mediaTask == nil else { throw Problem(L("正在提取音频，请等当前文件导入完成。", "Wait for the current import to finish.")) }
         guard let parent = mainWindow, parent.attachedSheet == nil else { return "" }
         let panel = NSOpenPanel()
-        panel.title = "导入音视频"
-        panel.prompt = "导入并生成纪要"
+        panel.title = L("导入音视频", "Import media")
+        panel.prompt = L("导入并生成纪要", "Import & summarize")
         panel.allowedContentTypes = [.audio, .movie]
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
         panel.appearance = parent.effectiveAppearance
         let online = offlineSpeech(try store.config()) == nil
-        panel.message = "速纪会在本机提取并保存音频，原文件保持不变。" +
-            (online ? "音频将发送到已配置的转写服务。" : "音频将在本机转写。") +
-            "逐字稿将交给当前纪要模型处理。"
+        panel.message = L("速纪会在本机提取并保存音频，原文件保持不变。", "MicWink extracts audio locally and leaves the original unchanged. ") +
+            (online ? L("音频将发送到已配置的转写服务。", "Audio will go to your speech provider. ") : L("音频将在本机转写。", "Transcription runs on this Mac. ")) +
+            L("逐字稿将交给当前纪要模型处理。", "Your minutes model will receive the transcript.")
         let choice: URL? = await withCheckedContinuation { reply in
             panel.beginSheetModal(for: parent) { result in reply.resume(returning: result == .OK ? panel.url : nil) }
         }
@@ -138,8 +138,8 @@ extension Desktop {
     }
 
     func importMedia(_ url: URL) async throws -> String {
-        guard !requiresModelSetup else { throw Problem("请先完成纪要模型配置。") }
-        guard mediaTask == nil else { throw Problem("正在提取音频，请等当前文件导入完成。") }
+        guard !requiresModelSetup else { throw Problem(L("请先完成纪要模型配置。", "Set up your minutes model first.")) }
+        guard mediaTask == nil else { throw Problem(L("正在提取音频，请等当前文件导入完成。", "Wait for the current import to finish.")) }
         let library: Store = store
         let token = UUID().uuidString
         let report: @MainActor @Sendable (Int) -> Void = { [weak self] percent in

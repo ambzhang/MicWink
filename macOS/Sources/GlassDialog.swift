@@ -89,7 +89,7 @@ private final class DialogButton: NSButton {
             field.widthAnchor.constraint(equalToConstant: width - 44).isActive = true
         }
         if purpose == .shortcut {
-            let hint = label("等待按键…", size: 14, weight: .semibold, color: dialogAccent)
+            let hint = label(L("等待按键…", "Waiting for shortcut…"), size: 14, weight: .semibold, color: dialogAccent)
             hint.alignment = .center
             hint.preferredMaxLayoutWidth = width - 64
             let box = NSView()

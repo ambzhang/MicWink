@@ -68,7 +68,7 @@ struct LocalSpeech {
     }
     // Keep existing Whisper progress directories usable after upgrading.
     var cacheKey: String {
-        kind == .whisper ? "local/zh-Hans/" + kind.sha256 : "paraformer/silero-v1/" + kind.sha256
+        kind == .whisper ? L("local/zh-Hans/", "local/auto/") + kind.sha256 : "paraformer/silero-v1/" + kind.sha256
     }
     static func mode(_ c: Obj) -> String {
         if c["asrEngine"] as? String == "doubao" { return "paraformer" }
@@ -82,7 +82,7 @@ struct LocalSpeech {
         try directory(dir)
         let staging = dir.appendingPathComponent(UUID().uuidString + ".part")
         defer { try? fm.removeItem(at: staging) }
-        let failure = Problem(kind.name + " 模型校验未通过，请选择完整的 " + (kind == .paraformer ? "model.int8.onnx" : kind.filename) + "。")
+        let failure = Problem(kind.name + L(" 模型校验未通过，请选择完整的 ", " model could not be verified. Select a complete ") + (kind == .paraformer ? "model.int8.onnx" : kind.filename) + "。")
         guard try file.resourceValues(forKeys: [.fileSizeKey]).fileSize == kind.byteCount else { throw failure }
         try fm.copyItem(at: file, to: staging)
         let input = try FileHandle(forReadingFrom: staging)
@@ -90,7 +90,7 @@ struct LocalSpeech {
         var hash = SHA256()
         while let bytes = try input.read(upToCount: 1 << 20), !bytes.isEmpty { hash.update(data: bytes) }
         guard hash.finalize().map({ String(format: "%02x", $0) }).joined() == kind.sha256 else { throw failure }
-        guard rename(staging.path, model.path) == 0 else { throw Problem("无法保存模型，请检查磁盘空间和权限。") }
+        guard rename(staging.path, model.path) == 0 else { throw Problem(L("无法保存模型，请检查磁盘空间和权限。", "Couldn’t save the model. Check disk space and permissions.")) }
     }
 
     func download(progress: @escaping @Sendable (Int64) -> Void = { _ in }) async throws {
@@ -101,18 +101,18 @@ struct LocalSpeech {
         defer { session.finishTasksAndInvalidate() }
         let (file, response) = try await session.download(from: kind.downloadURL, delegate: DownloadProgress(progress))
         guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw Problem("模型下载失败，可重试或导入本地模型。")
+            throw Problem(L("模型下载失败，可重试或导入本地模型。", "Download failed. Retry or import a local model."))
         }
         try install(file)
     }
 
     func transcribe(_ file: URL, offset: Int) async throws -> String {
-        guard ready else { throw Problem("请到「模型配置 → 录音转写」下载 " + kind.name + "，或设置 API。原录音已保存。") }
+        guard ready else { throw Problem(L("请到「模型配置 → 录音转写」下载 ", "Go to Models → Transcription to download ") + kind.name + L("，或设置 API。原录音已保存。", " or configure an API. Your recording is saved.")) }
         var arguments = [activeModel.path, file.path]
         if kind == .whisper {
-            arguments.append("zh")
+            arguments.append(L("zh", "auto"))
         } else {
-            guard let assets = Self.paraformerAssets else { throw Problem("内置转写资源缺失，请重新安装速纪。") }
+            guard let assets = Self.paraformerAssets else { throw Problem(L("内置转写资源缺失，请重新安装速纪。", "Speech files missing. Reinstall MicWink.")) }
             arguments += ["tokens.txt", "silero-vad.onnx"].map { assets.appendingPathComponent($0).path }
         }
         let binary = runner
@@ -141,9 +141,9 @@ struct LocalSpeech {
         if done.wait(timeout: .now() + 1800) == .timedOut {
             process.terminate()
             if done.wait(timeout: .now() + 3) == .timedOut, process.isRunning { kill(process.processIdentifier, SIGKILL) }
-            throw Problem("本地转写超时，已保留原录音。")
+            throw Problem(L("本地转写超时，已保留原录音。", "Local transcription timed out. Your recording is safe."))
         }
-        guard process.terminationStatus == 0 else { throw Problem("本地识别未完成（代码 " + String(process.terminationStatus) + "）。请检查模型与录音。") }
+        guard process.terminationStatus == 0 else { throw Problem(L("本地识别未完成（代码 ", "Local recognition failed (code ") + String(process.terminationStatus) + L("）。请检查模型与录音。", "). Check the model and recording.")) }
         let segments = try JSONDecoder().decode([SpeechSegment].self, from: Data(contentsOf: output))
         return segments.compactMap { segment -> String? in
             let text = (segment.text.applyingTransform(StringTransform("Traditional-Simplified"), reverse: false) ?? segment.text).clean

@@ -1,3 +1,4 @@
+using static MicWink.AppLanguage;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -17,7 +18,7 @@ internal sealed class RecorderWindow : Window
     private readonly string models = Path.Combine(AppContext.BaseDirectory, "Models");
     private readonly Tray.NotifyIcon tray;
     private readonly DispatcherTimer timer;
-    private readonly TextBlock title = Ui.Text("点击记录会议纪要", 22, Brushes.White);
+    private readonly TextBlock title = Ui.Text(Tr("点击记录会议纪要", "Click to record"), 22, Brushes.White);
     private readonly TextBlock shortcut = Ui.Text("", 13, Brushes.White);
     private readonly TextBlock hint = Ui.Text("", 12, Brushes.White);
     private readonly Shape.Path microphone = new()
@@ -49,7 +50,7 @@ internal sealed class RecorderWindow : Window
     {
         this.library = library;
         Preferences = library.Preferences();
-        Title = "速纪";
+        Title = Tr("速纪", "MicWink");
         Width = 376;
         Height = 402;
         ResizeMode = ResizeMode.CanMinimize;
@@ -59,14 +60,14 @@ internal sealed class RecorderWindow : Window
         Content = BuildHome();
 
         var menu = new Tray.ContextMenuStrip();
-        menu.Items.Add("打开速纪", null, (_, _) => Restore());
-        menu.Items.Add("开始或完成录音", null, (_, _) => Toggle());
-        menu.Items.Add("会议历史", null, (_, _) => OpenSettings(history: true));
-        menu.Items.Add("退出速纪", null, async (_, _) => await QuitAsync());
+        menu.Items.Add(Tr("打开速纪", "Open MicWink"), null, (_, _) => Restore());
+        menu.Items.Add(Tr("开始或完成录音", "Start or stop recording"), null, (_, _) => Toggle());
+        menu.Items.Add(Tr("会议历史", "History"), null, (_, _) => OpenSettings(history: true));
+        menu.Items.Add(Tr("退出速纪", "Quit MicWink"), null, async (_, _) => await QuitAsync());
         tray = new Tray.NotifyIcon
         {
             Icon = new System.Drawing.Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "Brand.ico")),
-            Text = "速纪", Visible = true, ContextMenuStrip = menu
+            Text = Tr("速纪", "MicWink"), Visible = true, ContextMenuStrip = menu
         };
         tray.DoubleClick += (_, _) => Restore();
         tray.BalloonTipClicked += (_, _) =>
@@ -122,7 +123,7 @@ internal sealed class RecorderWindow : Window
             });
         }
 
-        var settings = Ui.Button("设置", () => OpenSettings());
+        var settings = Ui.Button(Tr("设置", "Settings"), () => OpenSettings());
         settings.HorizontalAlignment = HorizontalAlignment.Right;
         settings.VerticalAlignment = VerticalAlignment.Top;
         settings.Margin = new Thickness(0, 12, 12, 0);
@@ -171,7 +172,7 @@ internal sealed class RecorderWindow : Window
         hitArea.AppendChild(presenter);
         template.VisualTree = hitArea;
         record.Template = template;
-        AutomationProperties.SetName(record, "开始或完成会议记录");
+        AutomationProperties.SetName(record, Tr("开始或完成会议记录", "Start or stop recording"));
         record.Click += (_, _) => Toggle();
         root.Children.Add(record);
         root.Children.Add(settings);
@@ -228,7 +229,7 @@ internal sealed class RecorderWindow : Window
 
     private void RefreshShortcut()
     {
-        shortcut.Text = hotkeyActive ? "快捷键  " + Preferences.Shortcut.Label : "";
+        shortcut.Text = hotkeyActive ? Tr("快捷键  ", "Shortcut   ") + Preferences.Shortcut.Label : "";
         shortcut.Visibility = capture is null && hotkeyActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -246,7 +247,7 @@ internal sealed class RecorderWindow : Window
             capture = recording;
             activeMinimum = Preferences.MinimumSeconds;
             hint.Text = "";
-            title.Text = "会议记录中";
+            title.Text = Tr("会议记录中", "Recording");
             drawing.Children[0].Visibility = Visibility.Collapsed;
             waveform.Visibility = Visibility.Visible;
             RefreshShortcut();
@@ -258,7 +259,7 @@ internal sealed class RecorderWindow : Window
             library.Save(meeting with { State = MeetingState.Saved, Error = error.Message });
             if (!File.Exists(library.Audio(meeting.Id))) library.Remove(meeting.Id);
             HistoryChanged?.Invoke();
-            Notice("无法打开麦克风。请检查 Windows 麦克风权限和输入设备。");
+            Notice(Tr("无法打开麦克风。请检查 Windows 麦克风权限和输入设备。", "Couldn’t open the microphone. Check permissions and the input device."));
         }
     }
 
@@ -269,7 +270,7 @@ internal sealed class RecorderWindow : Window
         capture = null;
         current = null;
         timer.Stop();
-        title.Text = "点击记录会议纪要";
+        title.Text = Tr("点击记录会议纪要", "Click to record");
         drawing.Children[0].Visibility = Visibility.Visible;
         waveform.Visibility = Visibility.Collapsed;
         RefreshShortcut();
@@ -279,16 +280,16 @@ internal sealed class RecorderWindow : Window
             if (ended.Error is null && (ended.Seconds <= 0 || ended.Seconds < activeMinimum))
             {
                 library.Remove(meeting.Id);
-                Notice(ended.Seconds <= 0 ? "没有收到录音。" : $"录音不足 {activeMinimum} 秒，未保存到会议历史。");
+                Notice(ended.Seconds <= 0 ? Tr("没有收到录音。", "No audio recorded.") : Tr($"录音不足 {activeMinimum} 秒，未保存到会议历史。", $"Under {activeMinimum} s · Not saved"));
             }
             else
             {
                 var due = ended.Error is null && Preferences.AutomaticMinutes ? DateTimeOffset.Now.AddSeconds(5) : (DateTimeOffset?)null;
                 var saved = meeting with { Seconds = ended.Seconds, State = MeetingState.Saved, AutoAfter = due,
-                    Error = ended.Error is null ? "" : "录音意外中断，已保留本地文件。" };
+                    Error = ended.Error is null ? "" : Tr("录音意外中断，已保留本地文件。", "Recording interrupted. Local audio was kept.") };
                 library.Save(saved);
                 if (due.HasValue && !quitting) Schedule(saved);
-                Notice(ended.Error is not null ? saved.Error : due.HasValue ? "录音已保存，5 秒后开始整理。" : "录音已保存。");
+                Notice(ended.Error is not null ? saved.Error : due.HasValue ? Tr("录音已保存，5 秒后开始整理。", "Saved · Processing starts in 5 s") : Tr("录音已保存。", "Recording saved."));
             }
             HistoryChanged?.Invoke();
         }
@@ -299,7 +300,7 @@ internal sealed class RecorderWindow : Window
     {
         if (capture is null || current is null || !IsVisible || WindowState == WindowState.Minimized) return;
         var elapsed = DateTimeOffset.Now - current.Started;
-        title.Text = $"会议记录中  {(int)elapsed.TotalMinutes:00}:{elapsed.Seconds:00}";
+        title.Text = Tr($"会议记录中  {(int)elapsed.TotalMinutes:00}:{elapsed.Seconds:00}", $"Recording  {(int)elapsed.TotalMinutes:00}:{elapsed.Seconds:00}");
         for (int i = 0; i < bars.Count; i++)
         {
             var spread = Math.Exp(-Math.Pow((i - 7) / 4.0, 2));
@@ -332,13 +333,13 @@ internal sealed class RecorderWindow : Window
                 try { using var audio = new WaveFileReader(library.Audio(item.Id)); seconds = audio.TotalTime.TotalSeconds; }
                 catch (Exception) { }
                 library.Save(item = item with { State = MeetingState.Saved, Seconds = seconds,
-                    Error = "上次录音意外中断，请检查原录音。" });
+                    Error = Tr("上次录音意外中断，请检查原录音。", "Recording interrupted. Check the audio file.") });
             }
             else if (meeting.State == MeetingState.Processing)
             {
                 var state = File.Exists(library.Minutes(item.Id)) ? MeetingState.Completed
                     : File.Exists(library.Transcript(item.Id)) ? MeetingState.Transcribed : MeetingState.Saved;
-                library.Save(item = item with { State = state, Error = "上次处理未完成。" });
+                library.Save(item = item with { State = state, Error = Tr("上次处理未完成。", "Processing was interrupted.") });
             }
             if (Preferences.AutomaticMinutes && item.AutoAfter.HasValue && item.State != MeetingState.Completed) Schedule(item);
         }
@@ -374,7 +375,7 @@ internal sealed class RecorderWindow : Window
 
     public async Task ProcessAsync(Guid id, bool transcriptionOnly, bool automatic = false)
     {
-        var item = library.Find(id) ?? throw new InvalidOperationException("会议已移除。");
+        var item = library.Find(id) ?? throw new InvalidOperationException(Tr("会议已移除。", "Meeting removed."));
         if (IsWorking(id)) return;
         if (!automatic && waiting.Remove(id, out var pending)) pending.Cancel();
         working.Add(id);
@@ -406,8 +407,8 @@ internal sealed class RecorderWindow : Window
                     if (automatic && Preferences.Notifications)
                     {
                         latestNotification = id;
-                        tray.ShowBalloonTip(8000, $"{item.Started.ToLocalTime():HH:mm} 的会议纪要已完成",
-                            "点击查看这场会议的纪要。", Tray.ToolTipIcon.Info);
+                        tray.ShowBalloonTip(8000, Tr($"{item.Started.ToLocalTime():HH:mm} 的会议纪要已完成", $"Minutes ready for the {item.Started.ToLocalTime():HH:mm} meeting"),
+                            Tr("点击查看这场会议的纪要。", "Click to view the meeting minutes."), Tray.ToolTipIcon.Info);
                     }
                 }
             }
@@ -416,7 +417,7 @@ internal sealed class RecorderWindow : Window
         }
         catch (OperationCanceledException) when (quitting)
         {
-            library.Save(item with { State = state, Error = "处理已中断。" });
+            library.Save(item with { State = state, Error = Tr("处理已中断。", "Processing interrupted.") });
         }
         catch (Exception error)
         {
@@ -432,8 +433,8 @@ internal sealed class RecorderWindow : Window
 
     public bool SaveMinutes(Guid id, string original, string text)
     {
-        if (IsWorking(id)) throw new InvalidOperationException("请在当前处理完成后再编辑。");
-        var item = library.Find(id) ?? throw new InvalidOperationException("会议已移除。");
+        if (IsWorking(id)) throw new InvalidOperationException(Tr("请在当前处理完成后再编辑。", "Wait for processing to finish before editing."));
+        var item = library.Find(id) ?? throw new InvalidOperationException(Tr("会议已移除。", "Meeting removed."));
         var revised = library.Revision(id, original).Edited(original, text);
         library.PublishMinutes(item, original, text, revised);
         HistoryChanged?.Invoke();
@@ -442,8 +443,8 @@ internal sealed class RecorderWindow : Window
 
     public void UndoRegeneration(Guid id, string original)
     {
-        if (IsWorking(id)) throw new InvalidOperationException("请在当前处理完成后再撤销。");
-        var item = library.Find(id) ?? throw new InvalidOperationException("会议已移除。");
+        if (IsWorking(id)) throw new InvalidOperationException(Tr("请在当前处理完成后再撤销。", "Wait for processing to finish before undoing."));
+        var item = library.Find(id) ?? throw new InvalidOperationException(Tr("会议已移除。", "Meeting removed."));
         var (text, state) = library.Revision(id, original).Restore();
         library.PublishMinutes(item, original, text, state);
         HistoryChanged?.Invoke();
@@ -451,7 +452,7 @@ internal sealed class RecorderWindow : Window
 
     public void Delete(Guid id)
     {
-        if (IsWorking(id)) throw new InvalidOperationException("请先完成录音或等待处理结束。");
+        if (IsWorking(id)) throw new InvalidOperationException(Tr("请先完成录音或等待处理结束。", "Finish recording or processing first."));
         if (waiting.Remove(id, out var delay)) delay.Cancel();
         library.Remove(id);
         HistoryChanged?.Invoke();

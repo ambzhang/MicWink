@@ -32,6 +32,7 @@ try {
         throw "发布目录中的模型校验失败。"
     }
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot "使用说明.txt") -Destination $folder
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot "USER_GUIDE.en.md") -Destination $folder
     [IO.Compression.ZipFile]::CreateFromDirectory($staging, $archive, [IO.Compression.CompressionLevel]::Optimal, $false)
     Write-Output $archive
 }

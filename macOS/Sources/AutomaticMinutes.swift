@@ -33,10 +33,10 @@ final class MinutesAlerts:NSObject, UNUserNotificationCenterDelegate {
         }
     }
     static func request(id:String,start:Date)->UNNotificationRequest {
-        let f=DateFormatter();f.locale=Locale(identifier:"zh_CN");f.dateFormat="M月d日 HH:mm"
+        let f=DateFormatter();f.locale=AppLanguage.locale;f.dateFormat=L("M月d日 HH:mm", "MMM d, HH:mm")
         let content=UNMutableNotificationContent()
-        content.title=f.string(from:start)+" 的会议纪要已完成"
-        content.body="点击查看这场会议的纪要。";content.sound = .default
+        content.title=f.string(from:start)+L(" 的会议纪要已完成", " · Minutes ready")
+        content.body=L("点击查看这场会议的纪要。", "Click to view the meeting minutes.");content.sound = .default
         content.userInfo=["meetingID":id]
         return UNNotificationRequest(identifier:"minutes."+id,content:content,trigger:nil)
     }

@@ -1,3 +1,4 @@
+using static MicWink.AppLanguage;
 using System.Text;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
@@ -15,7 +16,7 @@ public static class Transcription
         string FileInModels(string name)
         {
             var file = Path.Combine(models, name);
-            if (!File.Exists(file)) throw new FileNotFoundException("缺少 Paraformer 模型文件 " + name);
+            if (!File.Exists(file)) throw new FileNotFoundException(Tr("缺少 Paraformer 模型文件 ", "Missing Paraformer file: ") + name);
             return file;
         }
 
@@ -76,7 +77,7 @@ public static class Transcription
         vad.Flush();
         DecodeReadySegments();
         return result.Length > 0 ? result.ToString().TrimEnd()
-            : throw new InvalidOperationException("这段录音里没有识别到人声。");
+            : throw new InvalidOperationException(Tr("这段录音里没有识别到人声。", "No speech detected in this recording."));
     }
 
     private sealed class StandardWaveProvider(WaveFileReader reader) : IWaveProvider

@@ -1,3 +1,4 @@
+using static MicWink.AppLanguage;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -34,7 +35,7 @@ internal sealed class GlobalHotkey : IDisposable
         }
         var newId = id == 0x5341 ? 0x5342 : 0x5341;
         if (!RegisterHotKey(source.Handle, newId, setting.Modifiers | 0x4000, setting.Key))
-            throw new InvalidOperationException($"无法启用 {setting.Label}。请检查是否已被系统或其他应用占用。");
+            throw new InvalidOperationException(Tr($"无法启用 {setting.Label}。请检查是否已被系统或其他应用占用。", $"Couldn’t enable {setting.Label}. Check whether another app or the system uses this shortcut."));
         Unregister();
         id = newId;
         active = setting;
@@ -101,7 +102,7 @@ internal static class WindowsPlatform
                 Encoding.UTF8.GetBytes(MinutesService.Endpoint(preferences.Model.Endpoint).AbsoluteUri),
                 DataProtectionScope.CurrentUser));
         }
-        catch (CryptographicException) { throw new InvalidOperationException("无法读取 API 密钥，请在模型配置中重新填写。"); }
+        catch (CryptographicException) { throw new InvalidOperationException(Tr("无法读取 API 密钥，请在模型配置中重新填写。", "Couldn’t read the API key. Enter it again under Models.")); }
     }
 }
 

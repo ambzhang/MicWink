@@ -1,3 +1,4 @@
+using static MicWink.AppLanguage;
 using System.Net;
 using System.Text;
 
@@ -36,9 +37,9 @@ public static class Report
             else if (line.Length > 0) content.AppendLine($"<p>{Encode(line)}</p>");
         }
         if (list) content.AppendLine("</ul>");
-        var navigation = topic > 0 ? $"<nav><strong>会议大纲</strong><ol>{outline}</ol></nav>" : "";
+        var navigation = topic > 0 ? Tr($"<nav><strong>会议大纲</strong><ol>{outline}</ol></nav>", $"<nav><strong>Outline</strong><ol>{outline}</ol></nav>") : "";
         return $$"""
-            <!doctype html><html lang="zh-CN"><meta charset="utf-8">
+            <!doctype html><html lang="{{Tr("zh-CN", "en")}}"><meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>{{Encode(title)}}</title>
             <style>
@@ -53,8 +54,8 @@ public static class Report
             @page{margin:16mm}@media print{body{background:white;font-size:11pt}main{margin:0;border-radius:0}
             header,article,nav{padding:12pt 0}header,nav{background:white}a{color:inherit}h1{font-size:26pt}p,li{orphans:2;widows:2} }
             </style>
-            <main><header><small>速纪　/　会议纪要</small><h1>{{Encode(title)}}</h1>
-            <p>{{meeting.Started.ToLocalTime():yyyy-MM-dd HH:mm}}　·　{{Math.Round(meeting.Seconds / 60, 1)}} 分钟</p></header>
+            <main><header><small>{{Tr("速纪　/　会议纪要", "MicWink / Meeting minutes")}}</small><h1>{{Encode(title)}}</h1>
+            <p>{{meeting.Started.ToLocalTime():yyyy-MM-dd HH:mm}}　·　{{Math.Round(meeting.Seconds / 60, 1)}} {{Tr("分钟", "min")}}</p></header>
             {{navigation}}<article>{{content}}</article></main></html>
             """;
     }

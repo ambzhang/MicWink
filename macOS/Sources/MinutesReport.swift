@@ -24,12 +24,12 @@ struct MinutesReport {
     private static let bullet = try! NSRegularExpression(pattern: #"^(\s*)([-*•]|\d+[.)、])\s+(.+)$"#)
     private static let transcriptTime = try! NSRegularExpression(pattern: #"(?m)^\[(\d{2,}:[0-5]\d)\]"#)
     private static let headingTime = try! NSRegularExpression(pattern: #"^\[(\d{2,}:[0-5]\d)(?:\s*[-–—]\s*(\d{2,}:[0-5]\d))?\]\s*"#)
-    private static let actionTitles: Set<String> = ["行动项", "待办", "待办事项", "后续安排", "下一步", "跟进事项"]
+    private static let actionTitles: Set<String> = ["行动项", "待办", "待办事项", "后续安排", "下一步", "跟进事项", "action items", "actions", "next steps", "follow-up", "follow-ups"]
     private static func isActionHeading(_ title: String) -> Bool {
-        actionTitles.contains(title.trimmingCharacters(in: CharacterSet(charactersIn: " ：:")))
+        actionTitles.contains(title.trimmingCharacters(in: CharacterSet(charactersIn: " ：:")).lowercased())
     }
 
-    private static let legacyLabels: Set<String> = ["摘要","会议摘要","会议概览","已定事项","关键决策","待办","待办事项","行动项","待确认","待确认事项","后续安排","会议结论","讨论要点"]
+    private static let legacyLabels: Set<String> = ["摘要","会议摘要","会议概览","已定事项","关键决策","待办","待办事项","行动项","待确认","待确认事项","后续安排","会议结论","讨论要点","Overview","Summary","Decisions","Action items","Next steps","Open questions"]
     private static func sectionHeading(_ line: String, prefix: String) -> String? {
         if line.hasPrefix(prefix) { return String(line.dropFirst(prefix.count)).clean }
         let label = line.trimmingCharacters(in: CharacterSet(charactersIn: "*：: "))
@@ -96,7 +96,7 @@ struct MinutesReport {
             if let end = lines.lastIndex(where:{ !$0.clean.isEmpty }), lines[end].clean == "```" { lines.remove(at:end) }
         }
         let first = lines.first?.clean ?? ""
-        title = first.hasPrefix("# ") ? String(first.dropFirst(2)).clean : (meta["title"] as? String ?? "会议纪要")
+        title = first.hasPrefix("# ") ? String(first.dropFirst(2)).clean : (displayMeetingTitle(meta) ?? L("会议纪要", "Minutes"))
         if first.hasPrefix("# ") { lines.removeFirst() }
         let times = Set(Self.transcriptTime.matches(in:transcript, range:NSRange(transcript.startIndex...,in:transcript)).map {
             (transcript as NSString).substring(with:$0.range(at:1))
@@ -119,29 +119,34 @@ struct MinutesReport {
                     topic = ns.substring(from:NSMaxRange(m.range))
                 }
                 sections.append(Section(title:topic.isEmpty ? heading : topic,time:time,lines:[]))
-            } else if sections.isEmpty, tags.isEmpty, line.hasPrefix("标签：") {
-                tags = line.dropFirst(3).components(separatedBy:CharacterSet(charactersIn:"、，,")).map(\.clean).filter{!$0.isEmpty}
+            } else if sections.isEmpty, tags.isEmpty, line.hasPrefix("标签：") || line.lowercased().hasPrefix("tags:") {
+                tags = line.dropFirst(line.hasPrefix("标签：") ? 3 : 5).components(separatedBy:CharacterSet(charactersIn:"、，,")).map(\.clean).filter{!$0.isEmpty}
             } else if sections.isEmpty { intro.append(raw) }
             else { sections[sections.count-1].lines.append(raw) }
         }
         let esc = Self.escape
         var facts = [String]()
         if let time = meta["time"] as? Double {
-            let f=DateFormatter(); f.locale=Locale(identifier:"zh_CN"); f.dateFormat="yyyy 年 M 月 d 日 · HH:mm"
+            let f=DateFormatter(); f.locale=AppLanguage.locale; f.dateFormat=L("yyyy 年 M 月 d 日 · HH:mm", "MMM d, yyyy · HH:mm")
             facts.append(f.string(from:Date(timeIntervalSince1970:time)))
         }
         if let duration = meta["duration"] as? Double, duration.isFinite, duration >= 1, duration < 1e9 {
             let n=Int(duration), seconds=n%60
-            facts.append("录音 " + (n>=60 ? "\(n/60) 分钟" : "") + (seconds>0 ? "\(n>=60 ? " " : "")\(seconds) 秒" : ""))
+            if AppLanguage.english {
+                facts.append("Duration " + [n >= 60 ? "\(n/60) min" : nil, seconds > 0 ? "\(seconds) s" : nil].compactMap { $0 }.joined(separator: " "))
+            } else {
+                facts.append("录音 " + (n>=60 ? "\(n/60) 分钟" : "") + (seconds>0 ? "\(n>=60 ? " " : "")\(seconds) 秒" : ""))
+            }
         }
-        var html = "<div class=\"minute-report\"><div class=\"mr-cover\"><div class=\"mr-kicker\">速纪 <span>/</span> 会议纪要</div><h1>" + esc(title) + "</h1>"
+        var html = "<div class=\"minute-report\"><div class=\"mr-cover\"><div class=\"mr-kicker\">\(L("速纪","MicWink")) <span>/</span> \(L("会议纪要","Meeting minutes"))</div><h1>" + esc(title) + "</h1>"
         if !facts.isEmpty { html += "<div class=\"mr-meta\">" + facts.map { "<span>" + esc($0) + "</span>" }.joined() + "</div>" }
         if !tags.isEmpty { html += "<div class=\"mr-tags\">" + tags.map{"<span>"+esc($0)+"</span>"}.joined() + "</div>" }
         html += "</div>"
         let introHTML = Self.blocks(intro)
-        if !introHTML.isEmpty { html += "<div class=\"mr-intro\"><h2>会议概览</h2>" + introHTML + "</div>" }
+        if !introHTML.isEmpty { html += "<div class=\"mr-intro\"><h2>\(L("会议概览","Overview"))</h2>" + introHTML + "</div>" }
         if !sections.isEmpty {
-            html += "<div class=\"mr-outline\" role=\"navigation\" aria-label=\"纪要大纲\"><div class=\"mr-outline-title\"><h2>大纲</h2><span>\(sections.count) 个章节</span></div><ol>"
+            let countLabel = L("\(sections.count) 个章节", sections.count == 1 ? "1 section" : "\(sections.count) sections")
+            html += "<div class=\"mr-outline\" role=\"navigation\" aria-label=\"\(L("纪要大纲","Minutes outline"))\"><div class=\"mr-outline-title\"><h2>\(L("大纲","Outline"))</h2><span>\(countLabel)</span></div><ol>"
             for (i,section) in sections.enumerated() {
                 let lead = section.lines.first(where:{ !$0.clean.isEmpty })?.clean ?? ""
                 let prose = !lead.isEmpty && !lead.hasPrefix("#") && !lead.hasPrefix(">") && !lead.hasPrefix("|") && Self.bullet.firstMatch(in:lead,range:NSRange(lead.startIndex...,in:lead)) == nil
@@ -153,8 +158,8 @@ struct MinutesReport {
         for (i,section) in sections.enumerated() {
             let n = i+1
             let topicClass = Self.isActionHeading(section.title) ? "mr-topic mr-actions" : "mr-topic"
-            html += "<section id=\"mr-topic-\(n)\" class=\"\(topicClass)\"><input type=\"checkbox\" class=\"mr-fold\" id=\"mr-fold-\(n)\" aria-label=\"收起 " + esc(section.title) + "\" aria-controls=\"mr-body-\(n)\"><h2><label for=\"mr-fold-\(n)\"><span class=\"mr-number\">\(String(format:"%02d",n))</span><span>" + esc(section.title) + "</span><i aria-hidden=\"true\"></i></label></h2>"
-            if !section.time.isEmpty { html += "<div class=\"mr-time\">录音 " + esc(section.time) + "</div>" }
+            html += "<section id=\"mr-topic-\(n)\" class=\"\(topicClass)\"><input type=\"checkbox\" class=\"mr-fold\" id=\"mr-fold-\(n)\" aria-label=\"\(L("收起 ","Collapse "))" + esc(section.title) + "\" aria-controls=\"mr-body-\(n)\"><h2><label for=\"mr-fold-\(n)\"><span class=\"mr-number\">\(String(format:"%02d",n))</span><span>" + esc(section.title) + "</span><i aria-hidden=\"true\"></i></label></h2>"
+            if !section.time.isEmpty { html += "<div class=\"mr-time\">\(L("录音 ","Recording "))" + esc(section.time) + "</div>" }
             html += "<div class=\"mr-body\" id=\"mr-body-\(n)\">"+Self.blocks(section.lines)+"</div></section>"
         }
         body = html + "</div>"
@@ -162,7 +167,7 @@ struct MinutesReport {
 
     func html(styles: String) -> String {
         """
-        <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>\(Self.escape(title))</title><style>\(styles)</style></head><body class="mr-page">\(body)</body></html>
+        <!doctype html><html lang="\(L("zh-CN","en"))"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>\(Self.escape(title))</title><style>\(styles)</style></head><body class="mr-page">\(body)</body></html>
         """
     }
 }

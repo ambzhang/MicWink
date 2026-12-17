@@ -258,3 +258,12 @@ textarea.prompt-editor{font:14px/1.75 -apple-system,"PingFang SC",sans-serif;pad
  #importCard{padding:10px;gap:6px}
  .import-line{gap:5px;font-size:11px}
 }
+
+/* The English product name already appears in the wordmark. */
+html:lang(en) nav .brand small { display:none }
+html:lang(en) nav .brand { font-size:16px; gap:8px; padding-inline:3px }
+html:lang(en) nav .local { font-size:10px }
+html:lang(en) .setting-line span { min-width:0 }
+html:lang(en) .cli-setup-feedback { flex-wrap:wrap }
+html:lang(en) .cli-setup-feedback > span { flex:1 1 160px }
+html:lang(en) #reportActions button,html:lang(en) .model-actions button { white-space:nowrap }

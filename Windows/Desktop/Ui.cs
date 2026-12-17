@@ -13,7 +13,7 @@ internal static class Ui
     public static readonly Brush Paper = Brush("#EAF1FB");
     public static readonly Brush Glass = Brush("#AFFFFFFF");
     public static readonly Brush Stroke = Brush("#D5FFFFFF");
-    public static readonly FontFamily Font = new("Microsoft YaHei UI, Segoe UI");
+    public static readonly FontFamily Font = new(AppLanguage.Tr("Microsoft YaHei UI, Segoe UI", "Segoe UI, Microsoft YaHei UI"));
 
     public static Brush Brush(string color) => new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
     public static BitmapImage Asset(string name) => new(new Uri($"pack://application:,,,/Assets/{name}", UriKind.Absolute));

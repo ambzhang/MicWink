@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MicWink model setup</title>
+<style>
+:root{color-scheme:light;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#202942;background:#f5f6fb}
+body{margin:0}main{max-width:930px;margin:auto;padding:36px 20px}
+article{padding:clamp(16px,4vw,35px);background:#fff;border:1px solid #dfe4ef;border-radius:14px}
+h1{margin:0;font-size:clamp(25px,5vw,36px);letter-spacing:-.025em}h2{font-size:21px;margin:26px 0 8px}
+p{margin:7px 0 12px}a{color:#374d92}code{overflow-wrap:anywhere;font-size:.88em}
+.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 11px;border-bottom:1px solid #e1e5f0;text-align:left;vertical-align:top}
+th{background:#edf1fb}td:first-child{font-weight:650;white-space:nowrap}li+li{margin-top:4px}
+</style>
+</head>
+<body><main><article>
+<h1>Set up a minutes model</h1>
+<p>In Settings → Models → Minutes, choose a command-line tool or an API key. Sign in to the tool or enter your API key, then select <strong>Test connection</strong> and <strong>Save settings</strong>. On first launch the save button also starts MicWink.</p>
+<p>Transcription is configured separately. The bundled Paraformer model transcribes Chinese speech offline. An online minutes service can receive your transcript even if you transcribed locally.</p>
+<h2>AI command-line tool</h2>
+<p>Choose a tool to fill in its arguments. Sign in to that tool using its own account. MicWink does not require an account. Open <strong>Advanced</strong> to change the executable or the model. Enter one argument per field, separating the model flag and its value. The <code>{prompt}</code> placeholder supplies the meeting prompt.</p>
+<p>Check <a href="https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/">Qwen Code headless mode</a>, the <a href="https://moonshotai.github.io/kimi-code/en/reference/kimi-command">Kimi Code command reference</a>, or run your tool with <code>--help</code> to find its current non-interactive, text output and model options. Test again after an update.</p>
+<h2>API key</h2>
+<p>These are the presets shipped with MicWink. Confirm model availability, region and endpoint in your provider’s console. Open <strong>Advanced</strong> to update them. For a dedicated Doubao endpoint, enter its <code>ep-…</code> identifier.</p>
+<div class="table-scroll"><table><thead><tr><th>Provider</th><th>Preset model ID</th><th>Endpoint and reference</th></tr></thead><tbody>
+<tr><td>DeepSeek</td><td><code>deepseek-v4-flash</code></td><td><code>https://api.deepseek.com/chat/completions</code><br><a href="https://api-docs.deepseek.com/updates/">Provider reference ↗</a></td></tr>
+<tr><td>Alibaba Cloud Model Studio</td><td><code>qwen-plus</code></td><td><code>https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions</code><br><a href="https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions">Provider reference ↗</a></td></tr>
+<tr><td>Kimi</td><td><code>kimi-k3.1-pro</code></td><td><code>https://api.moonshot.cn/v1/chat/completions</code><br><a href="https://platform.kimi.com/console">Provider reference ↗</a></td></tr>
+<tr><td>Zhipu GLM</td><td><code>glm-4.7-flash</code></td><td><code>https://open.bigmodel.cn/api/paas/v4/chat/completions</code><br><a href="https://docs.bigmodel.cn/">Provider reference ↗</a></td></tr>
+<tr><td>Volcengine Doubao</td><td><code>doubao-seed-2-0-lite-260428</code></td><td><code>https://ark.cn-beijing.volces.com/api/v3/chat/completions</code><br><a href="https://console.volcengine.com/ark/region%3Acn-beijing/docs/model-list">Provider reference ↗</a></td></tr>
+<tr><td>MiniMax</td><td><code>MiniMax-M3.1-Flash</code></td><td><code>https://api.minimax.cn/v1/chat/completions</code><br><a href="https://platform.minimax.cn/docs/api-reference/text-openai-api">Provider reference ↗</a></td></tr>
+<tr><td>Tencent Hunyuan</td><td><code>hunyuan-turbos-latest</code></td><td><code>https://api.hunyuan.cloud.tencent.com/v1/chat/completions</code><br><a href="https://cloud.tencent.com/document/product/1729/111007">Provider reference ↗</a></td></tr>
+<tr><td>Baidu ERNIE</td><td><code>ernie-4.5-turbo-128k</code></td><td><code>https://qianfan.baidubce.com/v2/chat/completions</code><br><a href="https://cloud.baidu.com/doc/qianfan-api/s/Zmwbqlflm">Provider reference ↗</a></td></tr>
+</tbody></table></div>
+<p>Enter the full request URL. Use <code>{model}</code> and <code>{prompt}</code> for the model and meeting prompt. The usual response path is <code>choices.0.message.content</code>. For a custom endpoint, check the request body and response fields against the provider’s example, then test the connection.</p>
+</article></main></body></html>

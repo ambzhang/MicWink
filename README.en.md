@@ -18,29 +18,33 @@
 
 | Platform | Download and run | Start / stop |
 | --- | --- | --- |
-| macOS 13 or later · Apple silicon and Intel | [Universal DMG](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/MicWink-0.1.46-macOS-universal.dmg) · Open the disk image and drag 速纪.app to Applications. | Option + R |
-| Windows x64 · Preview | [Self-contained ZIP](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/MicWink-0.1.1-Windows-x64.zip) · Extract the whole archive, then run MicWink.exe in the 速纪 folder. | Alt + R |
+| macOS 13 or later · Apple silicon and Intel | [Universal DMG](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17-bilingual/MicWink-0.1.47-macOS-universal.dmg) · Open the disk image and drag 速纪.app to Applications. | Option + R |
+| Windows x64 · Preview | [Self-contained ZIP](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17-bilingual/MicWink-0.1.2-Windows-x64.zip) · Extract the whole archive, then run MicWink.exe in the 速纪 folder. | Alt + R |
 
-These desktop builds include Paraformer for offline Chinese speech recognition. The interface is in Simplified Chinese. The [Mac guide](macOS/USER_GUIDE.en.md) and [Windows guide](Windows/USER_GUIDE.en.md) map the main controls to English. The Mac build uses an ad hoc signature and has not been notarized by Apple. The Windows executable is unsigned. Compare your download with the [SHA-256 checksums](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/SHA256SUMS.txt).
+**English and Simplified Chinese.** MicWink follows your system language, using English on non-Chinese systems. To switch, choose **Language / 语言** in the Mac app menu or under **Models** on Windows, then quit and reopen the app. The built-in minutes prompt follows your choice. Existing meetings and custom prompts keep their original text.
+
+Both builds include Paraformer for offline **Chinese** speech recognition. See the [Mac guide](macOS/USER_GUIDE.en.md) or [Windows guide](Windows/USER_GUIDE.en.md) for setup.
+
+The Mac build uses an ad hoc signature and has not been notarized by Apple. The Windows executable is unsigned. Compare your download with the [SHA-256 checksums](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17-bilingual/SHA256SUMS.txt).
 
 ## Screenshots
 
 Captured in the macOS app with a fictional meeting about a spring market. Select an image to view it at full resolution.
 
 <p align="center">
-  <img src="docs/screenshots/recorder.png" width="42%" alt="One-click recorder">
+  <img src="docs/screenshots/en/recorder.png" width="42%" alt="One-click recorder">
   &nbsp;&nbsp;
-  <img src="docs/screenshots/recording.png" width="42%" alt="Waveform and timer during recording">
+  <img src="docs/screenshots/en/recording.png" width="42%" alt="Waveform and timer during recording">
 </p>
 
-![Minutes with an overview, timed outline and export options](docs/screenshots/minutes.png)
+![Minutes with an overview, timed outline and export options](docs/screenshots/en/minutes.png)
 
 <details>
 <summary>Show meeting history and individual topics</summary>
 
-![Meeting history and media import](docs/screenshots/history.png)
+![Meeting history and media import](docs/screenshots/en/history.png)
 
-![Notes grouped by topic and time](docs/screenshots/topic.png)
+![Notes grouped by topic and time](docs/screenshots/en/topic.png)
 
 </details>
 
@@ -48,7 +52,7 @@ Captured in the macOS app with a fictional meeting about a spring market. Select
 
 On first launch, choose a minutes provider, test the connection and save. On Mac you can also import existing audio and video files. Export your minutes as HTML, Markdown or PDF.
 
-| Feature | macOS 0.1.46 | Windows 0.1.1 preview |
+| Feature | macOS 0.1.47 | Windows 0.1.2 preview |
 | --- | --- | --- |
 | Native client | [Swift, AppKit and WebKit](macOS/) | [C#, .NET 10 and WPF](Windows/) |
 | Transcription | Paraformer, Whisper or a speech API | Paraformer |

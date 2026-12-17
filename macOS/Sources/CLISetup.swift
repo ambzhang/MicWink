@@ -37,7 +37,7 @@ struct CLISetup {
         case let .npm(package):
             installCommand = """
                 if ! command -v npm >/dev/null; then
-                  printf '%s\\n' '请先安装 Node.js，再重新运行 Gemini CLI 安装。'
+                  printf '%s\\n' '\(L("请先安装 Node.js，再重新运行 Gemini CLI 安装。", "Install Node.js, then retry the Gemini CLI installation."))'
                   return 1
                 fi
                 npm install --global --prefix "$HOME/.local" \(Self.shellQuoted(package))
@@ -48,7 +48,7 @@ struct CLISetup {
         // Codex's default login opens the browser. Its long URL stays in a private, temporary log.
         // Other tools can require a terminal menu or a device code, so their login remains interactive.
         let loginCommand = command == "codex" ? #"""
-            printf '%s\n' '请在浏览器里完成授权。浏览器没打开时，按回车重试。'
+            printf '%s\n' '\#(L("请在浏览器里完成授权。浏览器没打开时，按回车重试。", "Authorize access in your browser. Press Return to retry if it did not open."))'
             "$executable" login >"$setup_dir/login.log" 2>&1 </dev/null &
             login_pid=$!
             if [[ -t 0 ]]; then
@@ -58,7 +58,7 @@ struct CLISetup {
                   if [[ -n "$link" ]]; then
                     /usr/bin/open "$link"
                   else
-                    printf '%s\n' '授权页正在准备，请稍后重试。'
+                    printf '%s\n' '\#(L("授权页正在准备，请稍后重试。", "The sign-in page is still loading. Try again shortly."))'
                   fi
                 fi
               done
@@ -100,30 +100,30 @@ struct CLISetup {
             \(installCommand)
             }
             if [[ -z "$executable" ]]; then
-              printf '正在安装 %s…\\n' "$tool"
+              printf '\(L("正在安装 %s…", "Installing %s…"))\\n' "$tool"
               if ! install_tool; then
-                printf '%s\\n' '安装失败，请查看上面的终端提示。'
+                printf '%s\\n' '\(L("安装失败，请查看上面的终端提示。", "Installation failed. See the output above."))'
                 exit 1
               fi
               hash -r
               executable="$(type -P "$tool" || true)"
               if [[ -z "$executable" ]]; then
-                printf '%s\\n' '安装结束，但未找到命令。请按上面的提示处理后重试。'
+                printf '%s\\n' '\(L("安装结束，但未找到命令。请按上面的提示处理后重试。", "Installation finished but the command was not found. Follow the instructions above and retry."))'
                 exit 1
               fi
             fi
             clear_screen
-            printf '登录 %s\\n\\n' "$name"
-            printf '请登录 %s 账号。速纪无需单独账号。\\n' "$name"
-            printf '%s\\n\\n' '登录后回到速纪，点击「测试连接」。'
+            printf '\(L("登录 %s", "Sign in to %s"))\\n\\n' "$name"
+            printf '\(L("请登录 %s 账号。速纪无需单独账号。", "Sign in to %s only. No MicWink account is required."))\\n' "$name"
+            printf '%s\\n\\n' '\(L("登录后回到速纪，点击「测试连接」。", "Return to MicWink and select “Test connection”."))'
             login_tool() {
             \(loginCommand)
             }
             if login_tool; then
-              printf '%s\\n' '请回到速纪测试连接并保存配置。'
+              printf '%s\\n' '\(L("请回到速纪测试连接并保存配置。", "Return to MicWink to test the connection and save."))'
             else
-              printf '%s\\n' '登录未完成，可回到速纪重试。'
-              if [[ "$tool" == 'codex' ]]; then printf '%s\\n' '需要查看详情时，可在终端运行 codex login。'; fi
+              printf '%s\\n' '\(L("登录未完成，可回到速纪重试。", "Sign-in incomplete. Retry from MicWink."))'
+              if [[ "$tool" == 'codex' ]]; then printf '%s\\n' '\(L("需要查看详情时，可在终端运行 codex login。", "Run codex login in Terminal to see details."))'; fi
               exit 1
             fi
 
@@ -132,14 +132,14 @@ struct CLISetup {
 
     @MainActor static func openTerminal(_ script: URL) async throws {
         guard let terminal = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Terminal") else {
-            throw Problem("没有找到 macOS 终端。")
+            throw Problem(L("没有找到 macOS 终端。", "Terminal could not be found on this Mac."))
         }
         let configuration = NSWorkspace.OpenConfiguration()
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
             NSWorkspace.shared.open([script], withApplicationAt: terminal, configuration: configuration) { app, error in
                 if let error { done.resume(throwing: error) }
                 else if app != nil { done.resume() }
-                else { done.resume(throwing: Problem("未能打开终端。")) }
+                else { done.resume(throwing: Problem(L("未能打开终端。", "Couldn’t open Terminal."))) }
             }
         }
     }
@@ -149,7 +149,7 @@ extension Desktop {
     func startCLISetup(_ command: String) async throws {
         guard let setup = CLISetup.catalog.first(where: { $0.command == command }),
               let tool = CLIDiscovery.known.first(where: { $0.command == command }) else {
-            throw Problem("请选择支持安装和登录的工具。")
+            throw Problem(L("请选择支持安装和登录的工具。", "Select a tool that supports installation and sign-in."))
         }
 
         let discovery = await Task.detached(priority: .utility) { CLIDiscovery.current() }.value

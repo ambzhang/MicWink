@@ -57,17 +57,17 @@ final class ReportPrinter: NSObject, WKNavigationDelegate {
           cuts.push(end);return cuts;
         })()
         """
-        guard let cuts=try await web.evaluateJavaScript(geometry) as? [CGFloat],cuts.count>=2 else {throw Problem("无法读取纪要分页。")}
+        guard let cuts=try await web.evaluateJavaScript(geometry) as? [CGFloat],cuts.count>=2 else {throw Problem(L("无法读取纪要分页。", "Couldn’t read page breaks."))}
         let staging=FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".pdf")
         defer { try? FileManager.default.removeItem(at:staging) }
         var media=sheet
-        guard let context=CGContext(staging as CFURL,mediaBox:&media,nil) else {throw Problem("无法创建 PDF。")}
+        guard let context=CGContext(staging as CFURL,mediaBox:&media,nil) else {throw Problem(L("无法创建 PDF。", "Couldn’t create the PDF."))}
         for (index,pair) in zip(cuts,cuts.dropFirst()).enumerated() {
             let (top,bottom)=pair
             let slice=WKPDFConfiguration()
             slice.rect=CGRect(x:0,y:top,width:web.bounds.width,height:bottom-top)
             let data=try await web.pdf(configuration:slice)
-            guard let provider=CGDataProvider(data:data as CFData),let doc=CGPDFDocument(provider),let page=doc.page(at:1) else {throw Problem("无法排版纪要页面。")}
+            guard let provider=CGDataProvider(data:data as CFData),let doc=CGPDFDocument(provider),let page=doc.page(at:1) else {throw Problem(L("无法排版纪要页面。", "Couldn’t lay out the minutes."))}
             context.beginPDFPage(nil)
             let h=(bottom-top)*scale
             let box=CGRect(x:margin,y:sheet.height-margin-h,width:sheet.width-2*margin,height:h)
@@ -89,7 +89,7 @@ final class ReportPrinter: NSObject, WKNavigationDelegate {
     func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!) { loaded?.resume();loaded=nil }
     func webView(_ webView:WKWebView,didFail navigation:WKNavigation!,withError error:Error) { loaded?.resume(throwing:error);loaded=nil }
     func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error) { loaded?.resume(throwing:error);loaded=nil }
-    func webViewWebContentProcessDidTerminate(_ webView:WKWebView) { loaded?.resume(throwing:Problem("排版进程已退出，请重试。"));loaded=nil }
+    func webViewWebContentProcessDidTerminate(_ webView:WKWebView) { loaded?.resume(throwing:Problem(L("排版进程已退出，请重试。", "The layout process stopped. Try again.")));loaded=nil }
 }
 
 extension Desktop {
@@ -100,7 +100,7 @@ extension Desktop {
         let dir = try store.folder(id)
         let file = dir.appendingPathComponent("会议纪要.txt")
         let current = fm.fileExists(atPath:file.path) ? try String(contentsOf:file,encoding:.utf8) : ""
-        guard current == original else { throw Problem("纪要已更新，请先打开最新版本。") }
+        guard current == original else { throw Problem(L("纪要已更新，请先打开最新版本。", "Minutes changed. Open the latest version.")) }
         let html = MinutesReport(minutes:text,meta:metadata,transcript:transcript).html(styles:try reportStyles())
         let files = [
             (dir.appendingPathComponent("会议纪要.html"), Data(html.utf8)),
@@ -129,14 +129,14 @@ extension Desktop {
     }
 
     func saveEditedMinutes(_ text: String, original: String, for id: String) throws {
-        guard !jobs.contains(id), current != id else { throw Problem("这场会议正在处理，完成后可以保存修改。") }
-        guard !text.clean.isEmpty else { throw Problem("请填写会议纪要正文。") }
+        guard !jobs.contains(id), current != id else { throw Problem(L("这场会议正在处理，完成后可以保存修改。", "Wait for processing to finish before saving edits.")) }
+        guard !text.clean.isEmpty else { throw Problem(L("请填写会议纪要正文。", "Enter some minutes first.")) }
         let detail = try store.detail(id)
         guard let saved = detail["minutes"] as? String, !saved.clean.isEmpty else {
-            throw Problem("请先生成这场会议的纪要。")
+            throw Problem(L("请先生成这场会议的纪要。", "Generate minutes first."))
         }
         guard saved == original else {
-            throw Problem("这场会议的纪要已更新。请先复制当前修改，取消编辑后再打开最新纪要。")
+            throw Problem(L("这场会议的纪要已更新。请先复制当前修改，取消编辑后再打开最新纪要。", "These minutes have changed. Copy your edits, cancel editing and open the latest version."))
         }
         if text != saved {
             var revision = try MinutesRevision.read(store.folder(id), saved:saved)
@@ -148,7 +148,7 @@ extension Desktop {
     }
 
     func undoRegeneration(_ id:String, original:String) throws {
-        guard !jobs.contains(id), current != id else { throw Problem("请在当前处理完成后再撤销。") }
+        guard !jobs.contains(id), current != id else { throw Problem(L("请在当前处理完成后再撤销。", "Wait for processing to finish before undoing.")) }
         let detail = try store.detail(id)
         var revision = try MinutesRevision.read(store.folder(id), saved:original)
         let previous = try revision.restore()
@@ -174,15 +174,15 @@ extension Desktop {
         return d
     }
     func exportMinutes(_ id:String, format:String) async throws -> Bool {
-        guard let w=settingsWindow, w.attachedSheet==nil, ["html","pdf","md"].contains(format) else { throw Problem("请先完成当前窗口中的操作。") }
+        guard let w=settingsWindow, w.attachedSheet==nil, ["html","pdf","md"].contains(format) else { throw Problem(L("请先完成当前窗口中的操作。", "Finish the current action first.")) }
         let d=try store.detail(id)
-        guard let minutes=d["minutes"] as? String,!minutes.clean.isEmpty else { throw Problem("这场会议还没有纪要。") }
+        guard let minutes=d["minutes"] as? String,!minutes.clean.isEmpty else { throw Problem(L("这场会议还没有纪要。", "No minutes for this meeting yet.")) }
         let report=MinutesReport(minutes:minutes,meta:d,transcript:d["text"] as? String ?? "")
         let panel=NSSavePanel()
         panel.allowedContentTypes=[format=="pdf" ? .pdf : format=="html" ? .html : UTType(filenameExtension:"md") ?? .plainText]
         panel.canCreateDirectories=true
         let name=report.title.components(separatedBy:CharacterSet(charactersIn:"/:\n\r")).joined(separator:" ").clean
-        panel.nameFieldStringValue=String((name.isEmpty ? "会议纪要" : name).prefix(60))+"."+format
+        panel.nameFieldStringValue=String((name.isEmpty ? L("会议纪要", "Minutes") : name).prefix(60))+"."+format
         let url:URL?=await withCheckedContinuation{reply in
             panel.beginSheetModal(for:w){response in reply.resume(returning:response == .OK ? panel.url:nil)}
         }

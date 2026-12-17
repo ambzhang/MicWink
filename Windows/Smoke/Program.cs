@@ -4,6 +4,7 @@ using System.Text.Json;
 using MicWink;
 
 if (args.Length != 1) throw new ArgumentException("传入 Paraformer 模型所在目录。");
+AppLanguage.Initialize("zh");
 var temporary = Path.Combine(Path.GetTempPath(), "micwink-smoke-" + Guid.NewGuid());
 Directory.CreateDirectory(temporary);
 try
@@ -115,6 +116,17 @@ try
     }
     catch (InvalidOperationException) { Check(batches > 1 && longRevision.Undo == null, "long documents fail atomically"); }
     Console.WriteLine("PASS edit, retry, correction-aware regeneration, same-name context, undo, sync HTML and stale writes");
+    Check(!AppLanguage.UsesEnglish("system", new System.Globalization.CultureInfo("zh-TW")), "Chinese system locale");
+    Check(AppLanguage.UsesEnglish("system", new System.Globalization.CultureInfo("en-US")), "English system locale");
+    library.Save(library.Preferences() with { InterfaceLanguage = "en", Prompt = "保留原文" });
+    var settings = new Library(temporary).Preferences();
+    AppLanguage.Initialize(settings.InterfaceLanguage);
+    Check(settings.Prompt == "保留原文" && MinutesService.DefaultPrompt.Contains("in English"), "language and custom prompt");
+    var english = Report.Html(meeting, "# Spring market\n## Plan\n- 原文");
+    Check(english.Contains("lang=\"en\"") && english.Contains("Outline") && english.Contains("原文"), "English report");
+    Check(meeting.Title.StartsWith("Meeting") && meeting.StateText == "Transcribed", "English interface");
+    Check(File.ReadAllText(library.Transcript(id)) == text, "language switch preserves history");
+    Console.WriteLine("PASS English and Chinese, saved language and preserved history");
     library.Remove(meeting.Id);
     Check(!library.List().Any(), "hide deleted meeting from history");
     Console.WriteLine("PASS preferences, archive, model connection, minutes and safe HTML");

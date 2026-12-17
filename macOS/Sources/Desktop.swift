@@ -32,7 +32,7 @@ extension AVAudioRecorder:CaptureSession {}
  func detectedCLIs(refresh:Bool=false) -> Task<[DetectedCLI],Never> {
   if !refresh, let cliScan { return cliScan }; let scan=Task.detached(priority:.utility){CLIDiscovery.current().candidates()}; cliScan=scan;return scan
  }
- private static let unavailableShortcutNotice="快捷键未启用，请到设置中查看"
+ private static let unavailableShortcutNotice=L("快捷键未启用，请到设置中查看", "Shortcut off. Check Settings.")
  var shortcutStartup:Task<Void,Never>?
  var mainWindow:NSWindow!,settings:WKWebView?
  var cards:CardHost!, settingsCard:SettingsCard?
@@ -45,23 +45,42 @@ extension AVAudioRecorder:CaptureSession {}
  var moveToTrash:(URL)throws->Void = {try fm.trashItem(at:$0,resultingItemURL:nil)}
  var mediaTask:Task<String,Error>?, mediaStatus:Obj=[:]
  var player:AVAudioPlayer?,playing:String?,jobs=Set<String>()
- var appName:String{Bundle.main.object(forInfoDictionaryKey:"CFBundleDisplayName") as? String ?? "速纪"}
+ var appName:String{L("速纪", "MicWink")}
  var localSpeech:LocalSpeech{LocalSpeech(store:store)}
  var installingModel: OfflineSpeechModel?; var modelBytesReceived: Int64 = 0
  var delayedMinutes:[String:Task<Void,Never>]=[:], pendingNotice:String?
  lazy var minutesAlerts=MinutesAlerts{[weak self] id in self?.openNotifiedMinutes(id)}
  var notifyMinutes:(String,Date) async throws ->Void=MinutesAlerts.post
  var noticePermission:(Bool) async ->String=MinutesAlerts.permission
+ private func installLanguageMenu(_ menu: NSMenu) {
+  let title = L("界面语言 / Language", "Language / 语言")
+  let languages = NSMenu(title: title)
+  for (id, label) in [("system", L("跟随系统", "System default")), ("zh", "简体中文"), ("en", "English")] {
+   let item = languages.addItem(withTitle:label,action:#selector(chooseLanguage(_:)),keyEquivalent:"")
+   item.representedObject = id
+   item.target = self
+   item.state = id == AppLanguage.selection ? .on : .off
+  }
+  menu.addItem(withTitle:title,action:nil,keyEquivalent:"").submenu = languages
+ }
+ @objc private func chooseLanguage(_ sender: NSMenuItem) {
+  guard let choice = sender.representedObject as? String, choice != AppLanguage.selection else { return }
+  UserDefaults.standard.set(choice, forKey: AppLanguage.key)
+  sender.menu?.items.forEach { $0.state = $0 === sender ? .on : .off }
+  if AppLanguage.usesEnglish(choice, preferred:Locale.preferredLanguages) != AppLanguage.english {
+   warn(L("语言已保存。退出并重新打开速纪后生效。", "Language saved. Quit and reopen MicWink to apply it."))
+  }
+ }
  func applicationWillFinishLaunching(_ n:Notification){UNUserNotificationCenter.current().delegate=minutesAlerts}
  var resource:URL{Bundle.main.resourceURL!}
  func applicationDidFinishLaunching(_ n:Notification){do{if store==nil{store=try Store()}}catch{warn(error.localizedDescription);NSApp.terminate(nil);return}
  requiresModelSetup = !hasConfiguredMinutesModel((try? store.config()) ?? [:])
- NSApp.appearance=NSAppearance(named:.aqua);NSApp.setActivationPolicy(.regular);let bar=NSMenu();let top=bar.addItem(withTitle:appName,action:nil,keyEquivalent:"");let menu=NSMenu();menu.addItem(withTitle:"设置…",action:#selector(showSettings),keyEquivalent:",").target=self;menu.addItem(.separator());menu.addItem(withTitle:"退出"+appName,action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q");top.submenu=menu
- let files=NSMenu(title:"文件")
- files.addItem(withTitle:"导入音视频…",action:#selector(importFromMenu),keyEquivalent:"o").target=self
- bar.addItem(withTitle:"文件",action:nil,keyEquivalent:"").submenu=files
- let ed=bar.addItem(withTitle:"编辑",action:nil,keyEquivalent:"");ed.submenu=NSMenu();for (name,sel,key) in [("剪切","cut:","x"),("拷贝","copy:","c"),("粘贴","paste:","v"),("全选","selectAll:","a")]{ed.submenu?.addItem(withTitle:name,action:Selector(sel),keyEquivalent:key)}
- let wins=NSMenu(title:"窗口");wins.addItem(withTitle:"最小化",action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m");wins.addItem(withTitle:"关闭窗口",action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w");let winItem=bar.addItem(withTitle:"窗口",action:nil,keyEquivalent:"");winItem.submenu=wins;NSApp.windowsMenu=wins;NSApp.mainMenu=bar
+ NSApp.appearance=NSAppearance(named:.aqua);NSApp.setActivationPolicy(.regular);let bar=NSMenu();let top=bar.addItem(withTitle:appName,action:nil,keyEquivalent:"");let menu=NSMenu();menu.addItem(withTitle:L("设置…", "Settings…"),action:#selector(showSettings),keyEquivalent:",").target=self;installLanguageMenu(menu);menu.addItem(.separator());menu.addItem(withTitle:L("退出", "Quit ")+appName,action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q");top.submenu=menu
+ let files=NSMenu(title:L("文件", "File"))
+ files.addItem(withTitle:L("导入音视频…", "Import Audio or Video…"),action:#selector(importFromMenu),keyEquivalent:"o").target=self
+ bar.addItem(withTitle:L("文件", "File"),action:nil,keyEquivalent:"").submenu=files
+ let ed=bar.addItem(withTitle:L("编辑", "Edit"),action:nil,keyEquivalent:"");ed.submenu=NSMenu();for (name,sel,key) in [(L("剪切", "Cut"),"cut:","x"),(L("拷贝", "Copy"),"copy:","c"),(L("粘贴", "Paste"),"paste:","v"),(L("全选", "Select All"),"selectAll:","a")]{ed.submenu?.addItem(withTitle:name,action:Selector(sel),keyEquivalent:key)}
+ let wins=NSMenu(title:L("窗口", "Window"));wins.addItem(withTitle:L("最小化", "Minimize"),action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m");wins.addItem(withTitle:L("关闭窗口", "Close Window"),action:#selector(NSWindow.performClose(_:)),keyEquivalent:"w");let winItem=bar.addItem(withTitle:L("窗口", "Window"),action:nil,keyEquivalent:"");winItem.submenu=wins;NSApp.windowsMenu=wins;NSApp.mainMenu=bar
  let w=NSWindow(contentRect:NSRect(x:0,y:0,width:376,height:376),styleMask:[.titled,.closable,.miniaturizable,.fullSizeContentView],backing:.buffered,defer:false);mainWindow=w;w.title=appName;w.titlebarAppearsTransparent=true;w.titleVisibility = .hidden;w.isOpaque=false;w.backgroundColor = .clear;w.isReleasedWhenClosed=false;w.delegate=self
  panel=Panel(frame:NSRect(x:0,y:0,width:376,height:376))
  panel.ink.shortcutLabel=shortcuts.recorderLabel
@@ -101,7 +120,7 @@ extension AVAudioRecorder:CaptureSession {}
  func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool{if let id=pendingNotice{openNotifiedMinutes(id)}else if flag && settingsWindow != nil{mainWindow.makeKeyAndOrderFront(nil)}else{revealMain()};return true}
  func warn(_ detail:String){
   let parent=NSApp.keyWindow ?? mainWindow
-  let dialog=GlassDialog(.notice,title:appName,detail:detail,actions:["好"],parent:parent)
+  let dialog=GlassDialog(.notice,title:appName,detail:detail,actions:[L("好", "OK")],parent:parent)
   if let parent,parent.isVisible,parent.attachedSheet==nil {dialog.begin(on:parent){[dialog] _ in _ = dialog}}
   else {dialog.showModal()}
  }
@@ -111,6 +130,9 @@ extension AVAudioRecorder:CaptureSession {}
   return await withCheckedContinuation{continuation in panel.beginSheetModal(for:parent){result in continuation.resume(returning:result == .OK ? panel.url : nil)}}
  }
  func web(_ page:String)->WKWebView{let c=WKWebViewConfiguration();c.websiteDataStore = .nonPersistent();c.userContentController.addScriptMessageHandler(self,contentWorld:.page,name:"native")
+ if AppLanguage.english {
+  c.userContentController.addUserScript(WKUserScript(source:"window.micwinkEnglish = true",injectionTime:.atDocumentStart,forMainFrameOnly:true))
+ }
  if requiresModelSetup {
   c.userContentController.addUserScript(WKUserScript(source:"document.documentElement.classList.add('setup-mode')",injectionTime:.atDocumentStart,forMainFrameOnly:true))
  }
@@ -137,7 +159,7 @@ extension AVAudioRecorder:CaptureSession {}
     if !requiresModelSetup{settings?.evaluateJavaScript("window.finishModelSetup?.()",completionHandler:nil)}
    }
    cards.show(card,forward:true,animate:!requiresModelSetup)
-   mainWindow.title=appName+(requiresModelSetup ? " · 初始配置" : " · 设置")
+   mainWindow.title=appName+(requiresModelSetup ? L(" · 初始配置", " · Setup") : L(" · 设置", " · Settings"))
   }
   if !mainWindow.isKeyWindow || !mainWindow.isVisible{mainWindow.makeKeyAndOrderFront(nil)}
   // Give AppKit a run-loop turn to commit the animation before starting WebKit.
@@ -170,7 +192,7 @@ extension AVAudioRecorder:CaptureSession {}
  revealMain();NSApp.activate(ignoringOtherApps:true)
  for _ in 0..<presses{if asking || startScheduled{stopAfterStart.toggle()}else if current != nil{finishFromUI()}else{startFromUI()}}}
  var startScheduled=false
- func startFromUI(){if requiresModelSetup{showSettings();return};guard !asking,!startScheduled,current==nil else{return};cancelPendingStart=false;startScheduled=true;panel.ink.note("正在准备麦克风…",until:0)
+ func startFromUI(){if requiresModelSetup{showSettings();return};guard !asking,!startScheduled,current==nil else{return};cancelPendingStart=false;startScheduled=true;panel.ink.note(L("正在准备麦克风…", "Preparing microphone…"),until:0)
  Task{@MainActor in defer{startScheduled=false;stopAfterStart=false;cancelPendingStart=false};do{_ = try await start();panel.ink.state(true);panel.ink.note("");if stopAfterStart{finishFromUI()}}catch is CancellationError{panel.ink.note("")}catch{panel.ink.note("");warn(error.localizedDescription)}}}
  func finishFromUI(){do{_ = try finish(auto:true)}catch{if current==nil{panel.ink.state(false)};warn(error.localizedDescription)}}
  func event(_ fn:String,_ value:Any){if fn=="liveLevel",let l=value as? Double{panel?.ink.target=l};if fn=="recStopped"{if let sheet=closeAlert?.window{mainWindow.endSheet(sheet,returnCode:.cancel)};panel?.ink.state(false);panel?.ink.note(value as? String ?? "")}}
@@ -179,26 +201,26 @@ extension AVAudioRecorder:CaptureSession {}
  guard sender===mainWindow else{return true}
  guard let id=current else{if asking || startScheduled{cancelPendingStart=true};return true}
  guard closeAlert==nil else{return false}
- let policy = activeFilterSeconds>0 ? "不足 \(activeFilterSeconds) 秒的录音会移到废纸篓，其余录音保存到会议历史。" : "这场会议会保存到会议历史。"
- let alert=GlassDialog(.recording,title:"完成记录并关闭窗口？",detail:policy+"要收起窗口并继续录音，可使用左上角的黄色最小化按钮。",actions:["继续录音","完成并关闭"],parent:sender)
+ let policy = activeFilterSeconds>0 ? L("不足 \(activeFilterSeconds) 秒的录音会移到废纸篓，其余录音保存到会议历史。", "Recordings under \(activeFilterSeconds) s go to the Trash. Longer recordings are saved in History. ") : L("这场会议会保存到会议历史。", "This recording will be saved in History. ")
+ let alert=GlassDialog(.recording,title:L("完成记录并关闭窗口？", "Finish recording and close?"),detail:policy+L("要收起窗口并继续录音，可使用左上角的黄色最小化按钮。", "To keep recording, minimize the window with the yellow button."),actions:[L("继续录音", "Keep recording"),L("完成并关闭", "Finish & close")],parent:sender)
  closeAlert=alert
  alert.begin(on:sender){[weak self,weak sender] response in
  guard let self=self else{return};self.closeAlert=nil
  guard response == .alertSecondButtonReturn,self.current==id else{return}
- do{let result=try self.finish(auto:true);if result["saved"] as? Bool == true || result["filtered"] as? Bool == true{sender?.close()}else{self.warn("没有可读取的音频帧，请到会议历史检查这次录音。")}}
+ do{let result=try self.finish(auto:true);if result["saved"] as? Bool == true || result["filtered"] as? Bool == true{sender?.close()}else{self.warn(L("没有可读取的音频帧，请到会议历史检查这次录音。", "No audio frames found. Check the recording in History."))}}
  catch{if self.current==nil{self.panel.ink.state(false)};self.warn(error.localizedDescription)}
  };return false}
- func start()async throws->Obj{guard !requiresModelSetup else{throw Problem("请先完成纪要模型配置。")};guard !asking,current==nil else{throw Problem("已经在准备或记录会议")};asking=true;defer{asking=false}
- let ok=await requestMic();if cancelPendingStart{throw CancellationError()};guard ok else{throw Problem("麦克风权限未开启。请在系统设置的「隐私与安全性 → 麦克风」中允许\(appName)使用麦克风。")}
+ func start()async throws->Obj{guard !requiresModelSetup else{throw Problem(L("请先完成纪要模型配置。", "Set up your minutes model first."))};guard !asking,current==nil else{throw Problem(L("已经在准备或记录会议", "Recording is already starting or in progress."))};asking=true;defer{asking=false}
+ let ok=await requestMic();if cancelPendingStart{throw CancellationError()};guard ok else{throw Problem(L("麦克风权限未开启。请在系统设置的「隐私与安全性 → 麦克风」中允许\(appName)使用麦克风。", "Allow \(appName) to use the microphone in System Settings → Privacy & Security → Microphone."))}
  player?.stop();playing=nil
  let limit=(try? store.config()).map{ShortRecordingFilter.limit(in:$0)} ?? 0
  let (id,url)=try store.create()
  do{let opts:[String:Any]=[AVFormatIDKey:kAudioFormatLinearPCM,AVSampleRateKey:16000,AVNumberOfChannelsKey:1,AVLinearPCMBitDepthKey:16,AVLinearPCMIsFloatKey:false,AVLinearPCMIsBigEndianKey:false]
- let r=try makeCapture(url,opts);r.delegate=self;r.isMeteringEnabled=true;guard r.prepareToRecord(),r.record() else{throw Problem("无法启动麦克风，请检查输入设备和磁盘空间。")};rec=r;current=id;activeFilterSeconds=limit;captureBegan=ProcessInfo.processInfo.systemUptime
+ let r=try makeCapture(url,opts);r.delegate=self;r.isMeteringEnabled=true;guard r.prepareToRecord(),r.record() else{throw Problem(L("无法启动麦克风，请检查输入设备和磁盘空间。", "Couldn’t start recording. Check the microphone and available disk space."))};rec=r;current=id;activeFilterSeconds=limit;captureBegan=ProcessInfo.processInfo.systemUptime
  meter=Timer.scheduledTimer(withTimeInterval:0.09,repeats:true){[weak self] _ in Task{@MainActor in guard let self=self,let r=self.rec else{return};r.updateMeters();self.event("liveLevel",max(0,min(1,(Double(r.averagePower(forChannel:0))+58)/48)))}}
  notify();return ["active":true,"elapsed":r.currentTime]
  }catch{try? store.set(id,["status":"未录制","error":error.localizedDescription]);notify();throw error}}
- @discardableResult func finish(auto:Bool,interrupted:Bool=false)throws->Obj{guard let id=current,let r=rec else{throw Problem("当前没有录音")};let seconds=r.currentTime
+ @discardableResult func finish(auto:Bool,interrupted:Bool=false)throws->Obj{guard let id=current,let r=rec else{throw Problem(L("当前没有录音", "No recording in progress."))};let seconds=r.currentTime
  meter?.invalidate();meter=nil;r.delegate=nil;r.stop();rec=nil;current=nil
  let file=try store.folder(id).appendingPathComponent("recording.caf");let read=try? AVAudioFile(forReading:file);let valid=(read?.length ?? 0)>0
  let duration=read.map{Double($0.length)/$0.processingFormat.sampleRate} ?? seconds
@@ -215,23 +237,23 @@ extension AVAudioRecorder:CaptureSession {}
   try store.set(id,["duration":duration,"status":valid ? "待转写":"录音中断","error":""])
   do {try moveToTrash(dir)}
   catch {
-   let message="短录音未能移到废纸篓，已保留在会议历史。"
+   let message=L("短录音未能移到废纸篓，已保留在会议历史。", "Couldn’t move the short recording to the Trash. It’s in History.")
    try store.set(id,["error":message]);notify();event("recStopped",message)
    return ["saved":true,"id":id,"filtered":false]
   }
-  notify();event("recStopped","录音不足 \(limit) 秒，未保存")
+  notify();event("recStopped",L("录音不足 \(limit) 秒，未保存", "Under \(limit) s · Not saved"))
   return ["saved":false,"filtered":true]
  }
  let cfg=try? store.config()
- try store.set(id,["duration":duration,"status":valid ? "待转写":"录音中断","error":valid ? "":"没有可读取的音频帧，请检查麦克风和本地文件。"])
- var note=valid ? "已保存到会议历史":"没有可读取的音频帧，请查看会议历史"
+ try store.set(id,["duration":duration,"status":valid ? "待转写":"录音中断","error":valid ? "":L("没有可读取的音频帧，请检查麦克风和本地文件。", "No readable audio. Check the microphone and local file.")])
+ var note=valid ? L("已保存到会议历史", "Saved in History"):L("没有可读取的音频帧，请查看会议历史", "No audio. Check History.")
  if valid,auto,cfg?["auto"] as? Bool==true{
-  do{try scheduleMinutes(id);note="已保存，5 秒后自动整理"}
-  catch{note="录音已保存，未能安排自动整理";try? store.set(id,["error":note])}
+  do{try scheduleMinutes(id);note=L("已保存，5 秒后自动整理", "Saved · Processing starts in 5 s")}
+  catch{note=L("录音已保存，未能安排自动整理", "Saved · Start processing in History");try? store.set(id,["error":note])}
  }
  notify();event("recStopped",note)
  return ["saved":valid,"id":id]}
- nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder:AVAudioRecorder,error:Error?){Task{@MainActor in if rec===recorder{_ = try? finish(auto:false,interrupted:true);event("recStopped","录音意外中断，请到会议历史检查已写入的音频。")}}}
+ nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder:AVAudioRecorder,error:Error?){Task{@MainActor in if rec===recorder{_ = try? finish(auto:false,interrupted:true);event("recStopped",L("录音意外中断，请到会议历史检查已写入的音频。", "Recording interrupted. Check the audio in History."))}}}
  nonisolated func audioRecorderDidFinishRecording(_ recorder:AVAudioRecorder,successfully flag:Bool){Task{@MainActor in if rec===recorder{_ = try? finish(auto:flag,interrupted:!flag)}}}
  nonisolated func audioPlayerDidFinishPlaying(_ player:AVAudioPlayer,successfully flag:Bool){Task{@MainActor in if self.player===player{self.playing=nil;self.notify()}}}
  func auth(_ svc:String,_ c:Obj)throws->String{let url=c[svc+"URL"] as? String ?? "";if let edit=c[svc+"Headers"] as? String,!edit.clean.isEmpty{return edit};if c[svc+"Clear"] as? Bool==true{return ""};return try vault.get(keyFor(svc,url))}
@@ -255,9 +277,9 @@ extension AVAudioRecorder:CaptureSession {}
   let key=try modelTestKey(inputs,secret:secret)
   return try await checkedConnection(key, field:"minutesVerification") {
    let token="LINK-"+String(UUID().uuidString.prefix(6))
-   let out=try await self.api.model(inputs,auth:secret,prompt:"请只返回以下校验串，不加解释或引号：\n"+token)
-   guard out.clean==token else { throw Problem("已收到回复，但内容未匹配校验串，请检查模型或 CLI 输出格式。") }
-   return "连接成功，模型已返回本次校验串。"
+   let out=try await self.api.model(inputs,auth:secret,prompt:L("请只返回以下校验串，不加解释或引号：\n", "Return only this verification string without quotes or explanation:\n")+token)
+   guard out.clean==token else { throw Problem(L("已收到回复，但内容未匹配校验串，请检查模型或 CLI 输出格式。", "The response didn’t match. Check your model or CLI output format.")) }
+   return L("连接成功，模型已返回本次校验串。", "Connection verified.")
   }
  }
  private func checkedConnection(_ key:String,field:String,request:UUID=UUID(),test:() async throws -> String) async throws -> String {
@@ -294,8 +316,8 @@ extension AVAudioRecorder:CaptureSession {}
    let out:String
    if let local { out=try await local.transcribe(file,offset:0) }
    else { out=try await self.api.asr(c,auth:secret,file:file) }
-   guard !out.clean.isEmpty else { throw Problem("没有识别到样本中的语音。") }
-   return (local != nil ? "本机识别成功。":"转写请求成功。")+String(out.prefix(120))
+   guard !out.clean.isEmpty else { throw Problem(L("没有识别到样本中的语音。", "No speech detected in the test clip.")) }
+   return (local != nil ? L("本机识别成功。", "Local transcription succeeded. "):L("转写请求成功。", "Transcription request succeeded. "))+String(out.prefix(120))
   }
  }
  private func settingsConfig() throws -> Obj {
@@ -334,10 +356,10 @@ extension AVAudioRecorder:CaptureSession {}
  let configured=hasConfiguredMinutesModel(clean)
  let finishingSetup=requiresModelSetup
  if finishingSetup {
-  guard fromMinutes,!fromSpeech,configured else{throw Problem("请选择纪要模型并测试连接。")}
+  guard fromMinutes,!fromSpeech,configured else{throw Problem(L("请选择纪要模型并测试连接。", "Select a minutes model and test the connection."))}
   let secret=isCLI ? "" : try auth("llm",c)
   let testedKey=try modelTestKey(clean,secret:secret)
-  guard modelTestResults[testedKey]==true else{throw Problem("请先通过纪要模型的连接测试。")}
+  guard modelTestResults[testedKey]==true else{throw Problem(L("请先通过纪要模型的连接测试。", "Test the minutes model before saving."))}
  }
  for svc in ["llm","asr"]{if let edit=c[svc+"Headers"] as? String,!edit.clean.isEmpty{_ = try api.headers(edit);let url=c[svc+"URL"] as? String ?? "";_ = try api.endpoint(url);try vault.put(keyFor(svc,url),edit)}else if c[svc+"Clear"] as? Bool==true{try vault.put(keyFor(svc,c[svc+"URL"] as? String ?? ""),"")}}
  if configured && (fromMinutes || previous["minutesModelSaved"] as? Bool == true) { clean["minutesModelSaved"]=true }
@@ -371,8 +393,8 @@ extension AVAudioRecorder:CaptureSession {}
 
  private func transcribeRecording(_ id: String, in dir: URL, config: Obj, reuseChunks: Bool) async throws -> (String, Obj) {
     let engine = offlineSpeech(config)
-    if let engine, !engine.ready { throw Problem("请到「模型配置 → 录音转写」下载 " + engine.kind.name + "，或设置 API。原录音已保存在本机。") }
-    if engine == nil, (config["asrURL"] as? String ?? "").clean.isEmpty { throw Problem("请先到「模型配置 → 录音转写」设置 API，录音已保存在本机。") }
+    if let engine, !engine.ready { throw Problem(L("请到「模型配置 → 录音转写」下载 ", "Go to Models → Transcription to download ") + engine.kind.name + L("，或设置 API。原录音已保存在本机。", " or configure an API. The recording is saved locally.")) }
+    if engine == nil, (config["asrURL"] as? String ?? "").clean.isEmpty { throw Problem(L("请先到「模型配置 → 录音转写」设置 API，录音已保存在本机。", "Configure a speech API under Models → Transcription. Your recording is saved locally.")) }
     let secret = engine == nil ? try auth("asr",config) : ""
     let source: Obj
     if let engine {
@@ -386,7 +408,7 @@ extension AVAudioRecorder:CaptureSession {}
         let audio = try AVAudioFile(forReading: recording)
         return Int(ceil(Double(audio.length) / audio.processingFormat.sampleRate / Double(slice)))
     }.value
-    guard count > 0 else { throw Problem("录音为空") }
+    guard count > 0 else { throw Problem(L("录音为空", "The recording is empty.")) }
     let profile: Obj = engine.map { ["engine":$0.cacheKey] } ?? config.filter { $0.key.hasPrefix("asr") || ["fileField","modelField"].contains($0.key) }
     let key = SHA256.hash(data: try asJSON(profile)).prefix(8).map { String(format:"%02x",$0) }.joined()
     let cache = dir.appendingPathComponent("转写进度-" + key)
@@ -412,19 +434,19 @@ extension AVAudioRecorder:CaptureSession {}
             let prefix = engine == nil ? String(format:"[%02d:%02d]\n",index*slice/60,index*slice%60) : ""
             parts.append(prefix + text)
         }
-        try store.set(id,["progress":"已转写 \(index + 1)/\(count) 段"])
+        try store.set(id,["progress":L("已转写 \(index + 1)/\(count) 段", "Transcribed \(index + 1)/\(count) segments")])
         notify()
     }
-    guard !parts.isEmpty else { throw Problem("未识别到清晰语音。原录音已保留，可回听或切换转写方式。") }
+    guard !parts.isEmpty else { throw Problem(L("未识别到清晰语音。原录音已保留，可回听或切换转写方式。", "No clear speech detected. Replay the original or try a different transcription method.")) }
     return (parts.joined(separator:"\n\n"), source)
  }
 
  func process(_ id: String, transcriptionOnly: Bool = false, automatic:Bool=false) async throws {
-    guard !jobs.contains(id), id != current else { throw Problem("该会议正在处理") }
+    guard !jobs.contains(id), id != current else { throw Problem(L("该会议正在处理", "This meeting is being processed.")) }
     let dir = try store.folder(id), cfg = try store.config(), previous = try store.meta(id)
-    guard previous["status"] as? String != "记录中" else { throw Problem("录音尚未结束。") }
+    guard previous["status"] as? String != "记录中" else { throw Problem(L("录音尚未结束。", "Recording is still in progress.")) }
     if transcriptionOnly, !fm.isReadableFile(atPath:dir.appendingPathComponent("recording.caf").path) {
-        throw Problem("没有找到可读取的原录音。")
+        throw Problem(L("没有找到可读取的原录音。", "Couldn’t read the original recording."))
     }
     let queued = (try? store.pendingMinutes()[id]) != nil
     if !transcriptionOnly {delayedMinutes.removeValue(forKey:id)?.cancel()}
@@ -450,13 +472,13 @@ extension AVAudioRecorder:CaptureSession {}
             transcript = fresh
             published = true
             let hasMinutes = fm.fileExists(atPath: dir.appendingPathComponent("会议纪要.txt").path)
-            try store.set(id,["transcriptionSource":source,"status":"已转写","progress":"","error":transcriptionOnly && hasMinutes ? "逐字稿已更新，可重新整理纪要。" : ""])
+            try store.set(id,["transcriptionSource":source,"status":"已转写","progress":"","error":transcriptionOnly && hasMinutes ? L("逐字稿已更新，可重新整理纪要。", "Transcript updated. You can regenerate the minutes.") : ""])
         }
         if transcriptionOnly { return }
         let mode = cfg["mode"] as? String ?? "api"
         guard !(cfg[mode == "cli" ? "cliPath" : "llmURL"] as? String ?? "").clean.isEmpty else {
-            if !saved.isEmpty { throw Problem("请先配置纪要模型。当前纪要已保留。") }
-            try store.set(id,["status":"已转写","error":"逐字稿已保存。配置纪要模型后可继续生成纪要。"]); return
+            if !saved.isEmpty { throw Problem(L("请先配置纪要模型。当前纪要已保留。", "Choose a minutes model first. Your current minutes are safe.")) }
+            try store.set(id,["status":"已转写","error":L("逐字稿已保存。配置纪要模型后可继续生成纪要。", "Transcript saved. Choose a minutes model to continue.")]); return
         }
         let secret = mode == "cli" ? "" : try auth("llm",cfg)
         try store.set(id,["status":"整理中","error":""]); notify()
@@ -485,21 +507,21 @@ extension AVAudioRecorder:CaptureSession {}
     }
  }
  func userContentController(_ userContentController:WKUserContentController,didReceive message:WKScriptMessage,replyHandler:@escaping (Any?,String?)->Void){
- guard message.frameInfo.isMainFrame,let m=message.body as? Obj,let op=m["op"] as? String else{replyHandler(nil,"请求无效");return}
+ guard message.frameInfo.isMainFrame,let m=message.body as? Obj,let op=m["op"] as? String else{replyHandler(nil,L("请求无效", "Invalid request."));return}
  let fromSettings=settings != nil && message.webView===settings
- guard fromSettings && ["list","importMedia","cancelMediaImport","detail","exportMinutes","saveMinutes","undoRegeneration","trashMeeting","config","save","saveRecordingFilter","setAutoMinutes","minutesNoticePermission","enableMinutesNotices","savePrompt","test","process","reveal","play","choose","detectedCLIs","cliSetupOptions","startCLISetup","openModelGuide","shortcutGet","shortcutRecord","shortcutSave","loginSettings","asrInfo","asrInstall","asrImport"].contains(op) else{replyHandler(nil,"请求来源无效");return}
+ guard fromSettings && ["list","importMedia","cancelMediaImport","detail","exportMinutes","saveMinutes","undoRegeneration","trashMeeting","config","save","saveRecordingFilter","setAutoMinutes","minutesNoticePermission","enableMinutesNotices","savePrompt","test","process","reveal","play","choose","detectedCLIs","cliSetupOptions","startCLISetup","openModelGuide","shortcutGet","shortcutRecord","shortcutSave","loginSettings","asrInfo","asrInstall","asrImport"].contains(op) else{replyHandler(nil,L("请求来源无效", "Invalid request origin."));return}
  Task{@MainActor in do{let v=try await action(op,m);replyHandler(v,nil)}catch{replyHandler(nil,error.localizedDescription)}}}
  func trashMeeting(_ id:String)async throws->Bool{
   let url=try store.folder(id)
   func available()throws{
-   guard current != id,!jobs.contains(id) else{throw Problem("请在录音或处理完成后删除这场会议。")}
-   guard fm.fileExists(atPath:url.path) else{throw Problem("这场会议已经不在历史中。")}
+   guard current != id,!jobs.contains(id) else{throw Problem(L("请在录音或处理完成后删除这场会议。", "Wait for recording or processing to finish before deleting this meeting."))}
+   guard fm.fileExists(atPath:url.path) else{throw Problem(L("这场会议已经不在历史中。", "This meeting is no longer in History."))}
   }
   try available()
-  guard let w=settingsWindow,w.isVisible,trashAlert==nil,w.attachedSheet==nil else{throw Problem("请先完成当前设置窗口中的操作。")}
-  let m=try store.meta(id),name=m["title"] as? String ?? "这场会议"
-  let detail=m["importedName"] == nil ? "原录音、逐字稿和会议纪要会一起移到废纸篓。清空前可在访达中放回原处。" : "提取的音频、逐字稿和纪要会一起移到废纸篓。导入前的原文件不会被删除。"
-  let a=GlassDialog(.trash,title:"删除「"+name+"」？",detail:detail,actions:["取消","移到废纸篓"],parent:w)
+  guard let w=settingsWindow,w.isVisible,trashAlert==nil,w.attachedSheet==nil else{throw Problem(L("请先完成当前设置窗口中的操作。", "Finish the current action in Settings first."))}
+  let m=try store.meta(id),name=displayMeetingTitle(m) ?? L("这场会议", "this meeting")
+  let detail=m["importedName"] == nil ? L("原录音、逐字稿和会议纪要会一起移到废纸篓。清空前可在访达中放回原处。", "The recording, transcript and minutes will move to the Trash. You can restore them in Finder before emptying the Trash.") : L("提取的音频、逐字稿和纪要会一起移到废纸篓。导入前的原文件不会被删除。", "The extracted audio, transcript and minutes will move to the Trash. Your original file will stay where it is.")
+  let a=GlassDialog(.trash,title:L("删除「", "Delete “")+name+L("」？", "”?"),detail:detail,actions:[L("取消", "Cancel"),L("移到废纸篓", "Move to Trash")],parent:w)
   trashAlert=a
   let response:NSApplication.ModalResponse=await withCheckedContinuation{cont in a.begin(on:w){cont.resume(returning:$0)}}
   trashAlert=nil
@@ -509,11 +531,11 @@ extension AVAudioRecorder:CaptureSession {}
   try moveToTrash(url);delayedMinutes.removeValue(forKey:id)?.cancel();try? store.setPendingMinutes(id,due:nil);return true
  }
  func action(_ op:String,_ m:Obj)async throws->Any {let c=m["config"] as? Obj ?? [:],id=m["id"] as? String ?? ""
- if requiresModelSetup && !Self.modelSetupActions.contains(op){throw Problem("请先完成纪要模型配置。")}
+ if requiresModelSetup && !Self.modelSetupActions.contains(op){throw Problem(L("请先完成纪要模型配置。", "Set up your minutes model first."))}
  switch op{
  case "openModelGuide":
-  let guide=resource.appendingPathComponent("settings.model-guide.html")
-  guard fm.fileExists(atPath:guide.path),NSWorkspace.shared.open(guide) else { throw Problem("未能打开纪要模型配置指南。") }
+  let guide=resource.appendingPathComponent(L("settings.model-guide.html","settings.model-guide.en.html"))
+  guard fm.fileExists(atPath:guide.path),NSWorkspace.shared.open(guide) else { throw Problem(L("未能打开纪要模型配置指南。", "Couldn’t open the model setup guide.")) }
   return true
  case "cliSetupOptions":
   return CLISetup.catalog.compactMap { setup -> Obj? in
@@ -527,7 +549,7 @@ extension AVAudioRecorder:CaptureSession {}
   let discovery=await detectedCLIs(refresh:m["refresh"] as? Bool == true).value
   return discovery.map { $0.settingsValue }
  case "shortcutGet":await shortcutStartup?.value;return shortcuts.state()
- case "shortcutRecord":guard let w=settingsWindow,w.isVisible else{throw Problem("请先打开快捷键设置")};return try await keyRecorder.read(in:w)
+ case "shortcutRecord":guard let w=settingsWindow,w.isVisible else{throw Problem(L("请先打开快捷键设置", "Open Shortcuts first."))};return try await keyRecorder.read(in:w)
  case "shortcutSave":
   let result=try await shortcuts.save(m["shortcut"] as? Obj ?? [:])
   panel.ink.shortcutLabel=shortcuts.recorderLabel
@@ -546,28 +568,28 @@ extension AVAudioRecorder:CaptureSession {}
  case "list":return ["list":store.list(),"mediaImport":mediaStatus,"busy":Array(jobs),"playing":playing ?? ""] as Obj
  case "detail":return try reportDetail(id)
  case "saveMinutes":
-  guard let text=m["text"] as? String, let original=m["original"] as? String else { throw Problem("没有收到完整的纪要正文。") }
+  guard let text=m["text"] as? String, let original=m["original"] as? String else { throw Problem(L("没有收到完整的纪要正文。", "The minutes are incomplete.")) }
   try saveEditedMinutes(text, original:original, for:id)
   return try reportDetail(id)
  case "undoRegeneration":
-  guard let original=m["original"] as? String else { throw Problem("请先打开最新纪要。") }
+  guard let original=m["original"] as? String else { throw Problem(L("请先打开最新纪要。", "Open the latest minutes first.")) }
   try undoRegeneration(id, original:original)
   return try reportDetail(id)
  case "exportMinutes":return try await exportMinutes(id,format:m["format"] as? String ?? "")
  case "trashMeeting":return try await trashMeeting(id)
  case "asrInfo","asrInstall","asrImport":
-  guard let kind = OfflineSpeechModel(rawValue: m["engine"] as? String ?? "local") else { throw Problem("请选择本机模型。") }
+  guard let kind = OfflineSpeechModel(rawValue: m["engine"] as? String ?? "local") else { throw Problem(L("请选择本机模型。", "Select a local model.")) }
   let engine = LocalSpeech(store:store, kind:kind)
   if op == "asrInfo" {
     return ["ready":engine.ready, "bundled":engine.bundledModel != nil, "installing":installingModel != nil, "active":installingModel == kind,
             "received":modelBytesReceived, "total":kind.byteCount] as Obj
   }
   if engine.bundledModel != nil { return engine.ready }
-  guard installingModel == nil else { throw Problem("已有模型正在安装。") }
+  guard installingModel == nil else { throw Problem(L("已有模型正在安装。", "A model is already being installed.")) }
   installingModel=kind; modelBytesReceived=0
   defer { installingModel=nil; modelBytesReceived=0 }
   if op == "asrImport" {
-    guard let file=await chooseFile(title:"导入 "+kind.name+" 模型",prompt:"导入") else { return false }
+    guard let file=await chooseFile(title:L("导入 ", "Import ")+kind.name+L(" 模型", " model"),prompt:L("导入", "Import")) else { return false }
     try await Task.detached { try engine.install(file) }.value
   } else {
     try await engine.download { received in
@@ -587,12 +609,12 @@ extension AVAudioRecorder:CaptureSession {}
   let status=await noticePermission(false)
   if status=="denied" {
    let url=URL(string:"x-apple.systempreferences:com.apple.Notifications-Settings.extension")!
-   guard NSWorkspace.shared.open(url) else{throw Problem("无法打开 macOS 通知设置。")}
+   guard NSWorkspace.shared.open(url) else{throw Problem(L("无法打开 macOS 通知设置。", "Couldn’t open notification settings."))}
    return status
   }
   return status=="undecided" ? await noticePermission(true) : status
  case "setAutoMinutes":
-  guard let enabled=m["enabled"] as? Bool else{throw Problem("请选择是否自动生成纪要。")}
+  guard let enabled=m["enabled"] as? Bool else{throw Problem(L("请选择是否自动生成纪要。", "Choose whether to generate minutes automatically."))}
   var settings=try store.config();settings["auto"]=enabled;try writeObj(settings,store.configURL)
   if !enabled{try cancelWaitingMinutes();return "off"}
   return await noticePermission(false)
@@ -605,9 +627,9 @@ extension AVAudioRecorder:CaptureSession {}
  case "savePrompt":
   let inherit = m["inherit"] as? Bool == true
   let prompt = (m["prompt"] as? String ?? "").clean
-  guard !prompt.isEmpty || inherit else { throw Problem("请填写纪要提示词。") }
+  guard !prompt.isEmpty || inherit else { throw Problem(L("请填写纪要提示词。", "Enter a minutes prompt.")) }
   if let meeting = m["id"] as? String {
-   guard !jobs.contains(meeting) else { throw Problem("这场会议正在处理，完成后可修改提示词。") }
+   guard !jobs.contains(meeting) else { throw Problem(L("这场会议正在处理，完成后可修改提示词。", "Wait for processing to finish before editing the prompt.")) }
    let url = try store.folder(meeting).appendingPathComponent("meeting.json")
    var meta = try store.meta(meeting)
    meta["minutesPrompt"] = inherit ? nil : prompt
@@ -619,7 +641,7 @@ extension AVAudioRecorder:CaptureSession {}
   }
   return true
  case "save":
-  guard !finishingModelSetup else{throw Problem("正在完成初始配置。")}
+  guard !finishingModelSetup else{throw Problem(L("正在完成初始配置。", "Finishing setup…"))}
   let result=try save(c,fromMinutes:m["fromMinutes"] as? Bool == true,fromSpeech:m["fromSpeech"] as? Bool == true)
   if result["finishedModelSetup"] as? Bool == true {
    finishingModelSetup=true
@@ -632,14 +654,14 @@ extension AVAudioRecorder:CaptureSession {}
   return result
  case "test":
  if m["target"] as? String=="asr"{
-  guard !requiresModelSetup else{throw Problem("请先完成纪要模型配置。")}
+  guard !requiresModelSetup else{throw Problem(L("请先完成纪要模型配置。", "Set up your minutes model first."))}
   return try await testSpeech(c)
  }
  return try await testMinutesModel(c)
  case "process":try await process(id, transcriptionOnly: m["transcriptionOnly"] as? Bool == true)
- case "reveal":let url=try store.folder(id).appendingPathComponent("recording.caf");guard fm.fileExists(atPath:url.path) else{throw Problem("没有找到原录音")};NSWorkspace.shared.activateFileViewerSelecting([url])
- case "play":guard current==nil else{throw Problem("请先完成当前录音，再回听历史会议。")};if playing==id{player?.stop();playing=nil}else{player?.stop();playing=nil;let p=try AVAudioPlayer(contentsOf:store.folder(id).appendingPathComponent("recording.caf"));p.delegate=self;guard p.play() else{throw Problem("无法播放录音")};player=p;playing=id};notify()
- case "choose":return await chooseFile(title:"选择纪要模型的 CLI",prompt:"选择可执行文件")?.path ?? ""
- default:throw Problem("未知操作")}
+ case "reveal":let url=try store.folder(id).appendingPathComponent("recording.caf");guard fm.fileExists(atPath:url.path) else{throw Problem(L("没有找到原录音", "Original recording missing."))};NSWorkspace.shared.activateFileViewerSelecting([url])
+ case "play":guard current==nil else{throw Problem(L("请先完成当前录音，再回听历史会议。", "Finish recording before playing another meeting."))};if playing==id{player?.stop();playing=nil}else{player?.stop();playing=nil;let p=try AVAudioPlayer(contentsOf:store.folder(id).appendingPathComponent("recording.caf"));p.delegate=self;guard p.play() else{throw Problem(L("无法播放录音", "Couldn’t play the recording."))};player=p;playing=id};notify()
+ case "choose":return await chooseFile(title:L("选择纪要模型的 CLI", "Choose a CLI for minutes"),prompt:L("选择可执行文件", "Select executable"))?.path ?? ""
+ default:throw Problem(L("未知操作", "Unknown action"))}
  return true}
 }

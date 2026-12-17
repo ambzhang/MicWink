@@ -997,7 +997,7 @@ final class SampleCapture:CaptureSession {
  d.applicationDidFinishLaunching(Notification(name:NSApplication.didFinishLaunchingNotification))
  let deadline=Date().addingTimeInterval(12);var seen=false
  while Date()<deadline{if d.current != nil && !seen{seen=true;try Data().write(to:dir.appendingPathComponent("started"))};if seen && d.current==nil{try Data().write(to:dir.appendingPathComponent("finished"));exit(0)};try await Task.sleep(nanoseconds:25_000_000)};throw Problem("模拟按键超时")
- };if CommandLine.arguments[1]=="--bundled-paraformer"{try await checkBundledParaformer(URL(fileURLWithPath:CommandLine.arguments[2]));exit(0)};if CommandLine.arguments[1]=="--shortcut-ui"{try await shortcutUI();exit(0)};if CommandLine.arguments[1]=="--startup-probe"{
+ };if CommandLine.arguments[1]=="--english"{try await checkEnglish(URL(fileURLWithPath:CommandLine.arguments[2]));exit(0)};if CommandLine.arguments[1]=="--bundled-paraformer"{try await checkBundledParaformer(URL(fileURLWithPath:CommandLine.arguments[2]));exit(0)};if CommandLine.arguments[1]=="--shortcut-ui"{try await shortcutUI();exit(0)};if CommandLine.arguments[1]=="--startup-probe"{
  let d=Desktop();d.store=try Store(URL(fileURLWithPath:CommandLine.arguments[2]));d.applicationDidFinishLaunching(Notification(name:NSApplication.didFinishLaunchingNotification));d.mainWindow.displayIfNeeded();print("FIRST_WINDOW");fflush(stdout);withExtendedLifetime(d){};exit(0)
  };try await run();exit(0)}catch{fputs("\(error) / \(error.localizedDescription)\n",stderr);exit(1)}};a.run()}
 }

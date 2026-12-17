@@ -106,12 +106,12 @@ private func mix(_ a:Double,_ b:Double,_ f:Double)->Double{a+(b-a)*f}
  var shortcutLabel:String? {
   didSet {
    guard shortcutLabel != oldValue else{return}
-   startButton.setAccessibilityHelp(shortcutLabel.map{"按 "+$0+" 开始录音，再按一次完成。"})
+   startButton.setAccessibilityHelp(shortcutLabel.map{L("按 ", "Press ")+$0+L(" 开始录音，再按一次完成。", " to start recording. Press again to finish.")})
    needsDisplay=true
   }
  }
  var active=false,transition=CACurrentMediaTime()-2,from=0.0,runStart=0.0,endTime=0.0,target=0.0,level=0.0,ticker:Timer?,message="",noticeID=0
- override init(frame:NSRect){super.init(frame:frame);for (b,s,sel) in [(startButton,"点击记录会议纪要",#selector(recordClick)),(endButton,"完成会议记录",#selector(finishClick)),(settingsButton,"设置",#selector(settingsClick))]{b.title=s;b.setAccessibilityLabel(s);b.isTransparent=true;b.target=self;b.action=sel;addSubview(b)};endButton.isHidden=true}
+ override init(frame:NSRect){super.init(frame:frame);for (b,s,sel) in [(startButton,L("点击记录会议纪要", "Click to record"),#selector(recordClick)),(endButton,L("完成会议记录", "Finish recording"),#selector(finishClick)),(settingsButton,L("设置", "Settings"),#selector(settingsClick))]{b.title=s;b.setAccessibilityLabel(s);b.isTransparent=true;b.target=self;b.action=sel;addSubview(b)};endButton.isHidden=true}
  required init?(coder:NSCoder){fatalError()};@objc func recordClick(){begin?()};@objc func finishClick(){end?()};@objc func settingsClick(){openSettings?()}
  override func layout(){super.layout();let u=bounds.width/400;startButton.frame=NSRect(x:52*u,y:43*u,width:296*u,height:307*u);endButton.frame=NSRect(x:128*u,y:307*u,width:144*u,height:58*u);settingsButton.frame=NSRect(x:337*u,y:6*u,width:56*u,height:53*u)}
  override func mouseDown(with event:NSEvent){window?.performDrag(with:event)}
@@ -142,11 +142,11 @@ private func mix(_ a:Double,_ b:Double,_ f:Double)->Double{a+(b-a)*f}
  }}
  let idle=1-eased(p/0.67),on=eased((p-0.28)/0.72)
  if idle>0{
-  label("点击记录会议纪要",200,302-5*p,22,.medium,idle)
-  if let shortcutLabel{label("快捷键  "+shortcutLabel,200,330-5*p,13,.medium,0.87*idle)}
+  label(L("点击记录会议纪要", "Click to record"),200,302-5*p,22,.medium,idle)
+  if let shortcutLabel{label(L("快捷键  ", "Shortcut   ")+shortcutLabel,200,330-5*p,13,.medium,0.87*idle)}
  }
- if on>0{c.setFillColor(NSColor.systemRed.withAlphaComponent(on).cgColor);c.fillEllipse(in:CGRect(x:120,y:269,width:8,height:8));label("会议记录中",182,273,18,.medium,on);label(String(format:"%02d:%02d",Int(r)/60,Int(r)%60),258,273,18,.medium,on)
- let pill=CGPath(roundedRect:CGRect(x:136,y:315,width:128,height:40),cornerWidth:20,cornerHeight:20,transform:nil);c.addPath(pill);c.setFillColor(white(0.22*on));c.setStrokeColor(white(0.76*on));c.setLineWidth(1);c.drawPath(using:.fillStroke);label("完成",200,335,18,.medium,on)}
+ if on>0{c.setFillColor(NSColor.systemRed.withAlphaComponent(on).cgColor);c.fillEllipse(in:CGRect(x:120,y:269,width:8,height:8));label(L("会议记录中", "Recording"),182,273,18,.medium,on);label(String(format:"%02d:%02d",Int(r)/60,Int(r)%60),258,273,18,.medium,on)
+ let pill=CGPath(roundedRect:CGRect(x:136,y:315,width:128,height:40),cornerWidth:20,cornerHeight:20,transform:nil);c.addPath(pill);c.setFillColor(white(0.22*on));c.setStrokeColor(white(0.76*on));c.setLineWidth(1);c.drawPath(using:.fillStroke);label(L("完成", "Finish"),200,335,18,.medium,on)}
  if !message.isEmpty{label(message,200,377,12,.medium,1)}
  }
 }

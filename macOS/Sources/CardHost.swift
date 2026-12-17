@@ -190,10 +190,10 @@ import WebKit
         func label(_ s:String,_ at:NSPoint,_ size:CGFloat,_ weight:NSFont.Weight,_ color:NSColor){
             (s as NSString).draw(at:at,withAttributes:[.font:NSFont.systemFont(ofSize:size,weight:weight),.foregroundColor:color])
         }
-        label("速纪",NSPoint(x:14,y:17),15,.semibold,ink)
-        label("资料库",NSPoint(x:nav+20,y:17),12,.medium,ink)
-        label("会议历史",NSPoint(x:nav+20,y:37),23,.semibold,ink)
-        label("正在载入本机会议…",NSPoint(x:nav+20,y:82),13,.regular,ink)
+        label(L("速纪", "MicWink"),NSPoint(x:14,y:17),15,.semibold,ink)
+        label(L("资料库", "Library"),NSPoint(x:nav+20,y:17),12,.medium,ink)
+        label(L("会议历史", "History"),NSPoint(x:nav+20,y:37),23,.semibold,ink)
+        label(L("正在载入本机会议…", "Loading meetings…"),NSPoint(x:nav+20,y:82),13,.regular,ink)
     }
 }
 
@@ -205,8 +205,8 @@ import WebKit
     }
     override init(frame: NSRect) {
         super.init(frame: frame)
-        backButton.title = "返回录音"
-        backButton.setAccessibilityLabel("返回录音界面")
+        backButton.title = L("返回录音", "Back")
+        backButton.setAccessibilityLabel(L("返回录音界面", "Back to recorder"))
         backButton.bezelStyle = .inline
         backButton.font = .systemFont(ofSize: 12, weight: .medium)
         backButton.image = NSImage(systemSymbolName: "arrow.uturn.backward", accessibilityDescription: nil)
@@ -228,7 +228,7 @@ import WebKit
         if modelSetup{return}
         let attrs: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 13, weight: .semibold),
             .foregroundColor: NSColor(srgbRed: 0.15, green: 0.18, blue: 0.34, alpha: 1)]
-        let label: NSString = "设置"
+        let label = L("设置", "Settings") as NSString
         let s = label.size(withAttributes: attrs)
         label.draw(at: NSPoint(x: (bounds.width-s.width)/2, y: (bounds.height-s.height)/2-1), withAttributes: attrs)
         NSColor.white.withAlphaComponent(0.45).setFill()
