@@ -1,10 +1,18 @@
 <div align="center">
   <img src="macOS/Resources/settings.brand.png" width="92" alt="MicWink microphone">
   <h1>MicWink · 速纪</h1>
-  <p>Record with a shortcut. Transcribe locally. Turn a transcript into editable minutes using your own AI provider.</p>
+  <p>Start with a shortcut. Transcribe offline. Get editable minutes after the meeting.</p>
   <p><a href="README.md">简体中文</a> · <b>English</b></p>
   <p><a href="https://github.com/ambzhang/MicWink/releases/latest"><b>Download desktop builds</b></a> · <a href="macOS/README.en.md">macOS build guide</a> · <a href="Windows/README.en.md">Windows build guide</a> · <a href="LICENSE">Apache 2.0</a></p>
 </div>
+
+## Why MicWink
+
+- **Start recording right away.** With the shortcut helper or tray app running, press `Option + R` on Mac or `Alt + R` on Windows from any app. Press again to finish. Speech models only load for transcription, so recording can start without waiting for them.
+- **Transcribe offline.** Both desktop builds include Paraformer. Turn Chinese speech into text on your computer with no extra model download or per-minute transcription fees.
+- **Automate the follow-up.** By default, MicWink filters out accidental recordings under five seconds and starts processing retained recordings five seconds after you stop. Review the audio, transcript and minutes together in History.
+- **Use your own AI.** Choose a signed-in CLI or your own API and customize the prompt. No MicWink account is required. Online providers receive your transcript.
+- **Correct a term once.** Fix a name or term and choose **Save and regenerate** to update related passages. Undo the rewrite to return to your manual edits. The recording and transcript stay intact.
 
 ## Install
 
@@ -36,12 +44,9 @@ Captured in the macOS app with a fictional meeting about a spring market. Select
 
 </details>
 
-## From recording to minutes
+## Compare desktop features
 
-1. On first launch, choose a CLI or API for generating minutes, test the connection and save. This step is separate from speech recognition.
-2. Click the microphone or press your shortcut to start. Press again to finish. Recording works offline. By default, recordings shorter than five seconds are discarded.
-3. Open meeting history to replay audio, review a transcript and check the minutes. Automatic processing is optional. On Mac, you can also import a local audio or video file.
-4. Edit a name or term, then choose **Save and regenerate** to apply related corrections. Review the changes before exporting the minutes.
+On first launch, choose a minutes provider, test the connection and save. On Mac you can also import existing audio and video files. Export your minutes as HTML, Markdown or PDF.
 
 | Feature | macOS 0.1.46 | Windows 0.1.1 preview |
 | --- | --- | --- |
