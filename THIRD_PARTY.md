@@ -1,6 +1,8 @@
 # 第三方组件与模型来源
 
-项目原创代码采用 [Apache-2.0](LICENSE)。本仓库不附带识别权重、词表、第三方动态库或框架。各依赖和模型沿用其原有条款。请在下载、打包及分发前核对你所使用版本的许可和署名要求。校验值用于确认文件完整性。
+**简体中文** · [English](THIRD_PARTY.en.md)
+
+项目原创代码采用 [Apache-2.0](LICENSE)。Git 源码树不附带识别权重、词表、第三方动态库或框架。各依赖和模型沿用其原有条款。请在下载、打包及分发前核对你所使用版本的许可和署名要求。校验值用于确认文件完整性。
 
 ## 本机转写
 
@@ -25,3 +27,9 @@
 ## 外部工具
 
 命令行工具及模型服务由用户选择。它们的程序、账号、授权及调用额度均不包含在仓库内。测试和示例使用模拟接口与合成音频。请勿将私人语音或生产凭据作为测试材料提交。
+
+## 桌面发布包
+
+[桌面版下载](https://github.com/ambzhang/MicWink/releases/latest)提供内置 Paraformer 和 Silero VAD 的构建。Paraformer 来自阿里巴巴达摩院 FunASR（iic），转换版本与词表由 csukuangfj 发布。两端都随包提供来源及许可，存放在 Mac 应用内的 `Contents/Resources/Licenses` 或 Windows 版的 `Licenses` 目录。
+
+Mac 发布包的连接测试短音频由 [MyShell AI 的 MeloTTS](https://github.com/myshell-ai/MeloTTS) 和 [sherpa-onnx 的 vits-melo-tts-zh_en 转换版](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models) 合成，未打包语音合成模型。源码本地构建默认使用系统语音生成测试样本。公开分发前请使用有分发授权的测试音。

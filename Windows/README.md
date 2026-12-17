@@ -1,5 +1,7 @@
 # 速纪 Windows · 0.1.1
 
+**简体中文** · [English](README.en.md) · [使用说明](使用说明.txt) · [项目首页](../README.md)
+
 原生 WPF 客户端。`Core` 负责会议存储、Paraformer 本地识别、纪要生成和导出。`Desktop` 提供 WASAPI 录音、全局快捷键、托盘和登录启动。`Smoke` 用合成语音和本机模拟接口检查核心功能。
 
 ## 构建和运行

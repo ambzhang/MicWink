@@ -2,14 +2,43 @@
   <img src="macOS/Resources/settings.brand.png" width="92" alt="速纪麦克风图标">
   <h1>速纪 · MicWink</h1>
   <p>一键录音，在本机转写，用自己选择的模型整理会议纪要。</p>
-  <p><a href="macOS/README.md">macOS 构建</a> · <a href="Windows/README.md">Windows 构建</a> · <a href="#数据会去哪里">数据流向</a> · <a href="LICENSE">Apache 2.0</a></p>
+  <p><b>简体中文</b> · <a href="README.en.md">English</a></p>
+  <p><a href="https://github.com/ambzhang/MicWink/releases/latest"><b>下载桌面版</b></a> · <a href="macOS/README.md">macOS 构建</a> · <a href="Windows/README.md">Windows 构建</a> · <a href="#数据会去哪里">数据流向</a> · <a href="LICENSE">Apache 2.0</a></p>
 </div>
 
-MicWink is a native meeting recorder for macOS and Windows. Record offline, transcribe locally and generate editable meeting minutes with a CLI or API of your choice.
+## 下载安装
+
+| 平台 | 安装方式 | 开始 / 结束录音 |
+| --- | --- | --- |
+| macOS 13 及以上 · Apple 芯片和 Intel | [下载通用版 DMG](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/MicWink-0.1.46-macOS-universal.dmg)，打开后将「速纪.app」拖入「应用程序」。 | ⌥ R |
+| Windows x64 · 预览版 | [下载自包含 ZIP](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/MicWink-0.1.1-Windows-x64.zip)，完整解压后运行「速纪」目录下的 MicWink.exe。 | Alt + R |
+
+两个发布包均内置 Paraformer 中文离线转写模型。应用界面为简体中文。Mac 版使用本机临时签名，未经 Apple 公证。Windows 版未签名。下载后可核对 [SHA-256 校验值](https://github.com/ambzhang/MicWink/releases/download/desktop-2026.12.17/SHA256SUMS.txt)。
+
+## 界面预览
+
+macOS 实机界面，使用虚构的「春日市集筹备会」演示。 点击图片可查看原图。
+
+<p align="center">
+  <img src="docs/screenshots/recorder.png" width="42%" alt="一键开始录音">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/recording.png" width="42%" alt="录音中的声波与计时">
+</p>
+
+![会议概览、时间大纲和导出选项](docs/screenshots/minutes.png)
+
+<details>
+<summary>展开查看会议历史和分议题纪要</summary>
+
+![会议历史与音视频导入](docs/screenshots/history.png)
+
+![按议题整理的内容和行动项](docs/screenshots/topic.png)
+
+</details>
 
 ## 从录音到纪要
 
-1. 首次启动时选择 AI 命令行工具或 API，测试纪要模型并保存。按需配置本地转写模型。
+1. 首次启动时选择 AI 命令行工具或 API，测试纪要模型并保存。使用发布包时，无需再下载 Paraformer。
 2. 点击麦克风或按全局快捷键开始录音，再按一次结束。录音无需联网，默认过滤不足 5 秒的误触录音。
 3. 在会议历史里回听原声、查看逐字稿和纪要。自动整理可关闭，保留的会议也可以手动处理。
 4. 人工修正术语或人名后，选择「保存并重新生成」让模型更新相关段落。确认内容后导出 HTML、Markdown 或 PDF。
@@ -69,6 +98,6 @@ dotnet run --project Desktop
 
 ## 许可与贡献
 
-本仓库的原创代码使用 [Apache License 2.0](LICENSE)。模型权重、第三方运行库和安装包不在仓库中。第三方组件及模型按各自的许可和使用条件获取，见 [依赖与来源](THIRD_PARTY.md)。
+本仓库的原创代码使用 [Apache License 2.0](LICENSE)。模型权重和第三方运行库随发布包提供，未提交到 Git 源码树。第三方组件及模型按各自的许可和使用条件获取，见 [依赖与来源](THIRD_PARTY.md)。
 
 欢迎提交修复或构建改进。请说明修改的平台、系统版本、复现步骤和已运行的测试。

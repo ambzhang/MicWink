@@ -1,5 +1,7 @@
 # 速纪 macOS · 0.1.46
 
+**简体中文** · [English](README.en.md) · [使用说明](使用说明.txt) · [项目首页](../README.md)
+
 原生 Swift / AppKit 应用，使用系统 WebKit 展示设置。可以录音、导入单个音视频文件、生成逐字稿、编辑纪要，并导出 HTML、PDF 和 Markdown。转写可用本机 Paraformer、Whisper 或自选 API。生成纪要需要另外配置命令行工具或 API。
 
 ## 在 Mac 上构建
