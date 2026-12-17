@@ -1,0 +1,3 @@
+"CFBundleName" = "速纪";
+"CFBundleDisplayName" = "速纪";
+"NSMicrophoneUsageDescription" = "速纪使用麦克风在本机保存会议录音。录音不需要联网。";

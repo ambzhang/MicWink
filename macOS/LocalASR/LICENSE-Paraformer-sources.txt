@@ -1,0 +1,13 @@
+Paraformer Chinese offline recognition model and vocabulary
+
+Upstream model: iic/speech_paraformer-large-vad-punc_asr_nat-zh-cn-16k-common-vocab8404-onnx
+https://www.modelscope.cn/models/iic/speech_paraformer-large-vad-punc_asr_nat-zh-cn-16k-common-vocab8404-onnx
+
+ONNX INT8 conversion and matching vocabulary: csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14
+https://huggingface.co/csukuangfj/sherpa-onnx-paraformer-zh-2023-09-14/tree/def027084691107096b5ebba69785756d63de6c5
+
+The conversion repository identifies this revision as Apache-2.0.
+See LICENSE-sherpa-onnx.txt for the Apache License text. Check the original
+model terms and attribution requirements for the weights and vocabulary
+before redistribution. This repository contains neither file.
+https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE

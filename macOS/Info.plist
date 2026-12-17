@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>local.micwink.community.desktop</string>
+<key>CFBundleName</key><string>速纪</string><key>CFBundleDisplayName</key><string>速纪</string>
+<key>CFBundleDevelopmentRegion</key><string>zh-Hans</string><key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
+<key>CFBundleIconFile</key><string>Recorder.icns</string><key>CFBundleExecutable</key><string>MeetingNotes</string><key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>47</string><key>CFBundleShortVersionString</key><string>0.1.46</string>
+<key>LSMinimumSystemVersion</key><string>13.0</string><key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>点击记录后，速纪使用麦克风将音频保存到本机。录音不需要网络。</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+</dict></plist>

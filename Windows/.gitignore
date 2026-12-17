@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+Models/*.onnx
+Models/tokens.txt
+Models/*.part
+Smoke/probe.wav

@@ -1,0 +1,3 @@
+"CFBundleName" = "MicWink";
+"CFBundleDisplayName" = "MicWink";
+"NSMicrophoneUsageDescription" = "MicWink uses the microphone to save meeting audio on this Mac. Recording works offline.";

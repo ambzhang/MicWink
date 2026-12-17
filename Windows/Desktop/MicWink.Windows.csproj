@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <AssemblyName>MicWink</AssemblyName>
+    <ApplicationIcon>Assets/Brand.ico</ApplicationIcon>
+    <Version>0.1.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Core/MicWink.Core.csproj" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <Resource Include="Assets/Brand.png;Assets/Water.jpg;Assets/WaterShift.jpg" />
+    <Content Include="Assets/Brand.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Models/silero-vad.onnx;../Models/tokens.txt;../Models/model.sha256" Link="Models/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Models/paraformer-zh-int8.onnx" Condition="Exists('../Models/paraformer-zh-int8.onnx')" Link="Models/paraformer-zh-int8.onnx" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../Licenses/*.txt" Link="Licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

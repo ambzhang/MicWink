@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>local.micwink.community.virtualmic</string><key>CFBundleName</key><string>速纪会议虚拟麦克风</string><key>NSAudioCaptureUsageDescription</key><string>仅将速纪当前选择的会议录音送入虚拟麦克风，供豆包输入法听写。不会采集其他应用声音。</string></dict></plist>

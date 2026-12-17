@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>速纪纪要模型配置指南</title>
+<style>
+:root{color-scheme:light;font:16px/1.7 -apple-system,BlinkMacSystemFont,"Microsoft YaHei",sans-serif;color:#202942;background:#f5f6fb}
+body{margin:0}main{max-width:930px;margin:auto;padding:36px 20px}
+article{padding:clamp(16px,4vw,35px);background:#fff;border:1px solid #dfe4ef;border-radius:14px}
+h1{margin:0;font-size:clamp(25px,5vw,36px);letter-spacing:-.025em}h2{font-size:21px;margin:26px 0 8px}
+p{margin:7px 0 12px}a{color:#374d92}code{overflow-wrap:anywhere;font-size:.88em}
+.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 11px;border-bottom:1px solid #e1e5f0;text-align:left;vertical-align:top}
+th{background:#edf1fb}td:first-child{font-weight:650;white-space:nowrap}li+li{margin-top:4px}
+</style>
+</head>
+<body><main><article>
+<h1>速纪纪要模型配置指南</h1>
+<p>在「设置 → 模型配置 → 纪要模型」选择本机工具或在线服务。选中预设后，补齐密钥或登录，再点「测试连接」和「保存配置」。</p>
+<h2>国内在线服务</h2>
+<p>下表是速纪 0.1.26 的预填值。使用服务商平台生成的 API 密钥。模型升级或更换地域时，查看服务商控制台和文档，再展开「高级设置」修改。</p>
+<div class="table-scroll"><table>
+<thead><tr><th>服务</th><th>预填模型 ID</th><th>接口与参数来源</th></tr></thead>
+<tbody>
+<tr><td>DeepSeek</td><td><code>deepseek-v4-flash</code></td><td><code>https://api.deepseek.com/chat/completions</code><br><a href="https://api-docs.deepseek.com/updates/">查官方模型更新记录和可用 ID</a></td></tr>
+<tr><td>阿里云百炼</td><td><code>qwen-plus</code></td><td><code>https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions</code><br><a href="https://help.aliyun.com/zh/model-studio/qwen-api-via-openai-chat-completions">在 Chat API 文档查地域和业务空间域名</a>。预设对应标准按量调用。</td></tr>
+<tr><td>Kimi</td><td><code>kimi-k3.1-pro</code></td><td><code>https://api.moonshot.cn/v1/chat/completions</code><br><a href="https://platform.kimi.com/console">在 Kimi 开放平台控制台查模型与密钥</a></td></tr>
+<tr><td>智谱 GLM</td><td><code>glm-4.7-flash</code></td><td><code>https://open.bigmodel.cn/api/paas/v4/chat/completions</code><br><a href="https://docs.bigmodel.cn/">在智谱官方文档的对话补全和模型列表中核对</a></td></tr>
+<tr><td>火山方舟豆包</td><td><code>doubao-seed-2-0-lite-260428</code></td><td><code>https://ark.cn-beijing.volces.com/api/v3/chat/completions</code><br><a href="https://console.volcengine.com/ark/region%3Acn-beijing/docs/model-list">在方舟模型列表查询并开通模型</a>。专属接入点可在高级设置中填入 <code>ep-…</code>。</td></tr>
+<tr><td>MiniMax</td><td><code>MiniMax-M3.1-Flash</code></td><td><code>https://api.minimax.cn/v1/chat/completions</code><br><a href="https://platform.minimax.cn/docs/api-reference/text-openai-api">在中国站官方 OpenAI SDK 文档查模型 ID</a></td></tr>
+<tr><td>腾讯混元</td><td><code>hunyuan-turbos-latest</code></td><td><code>https://api.hunyuan.cloud.tencent.com/v1/chat/completions</code><br><a href="https://cloud.tencent.com/document/product/1729/111007">查混元 OpenAI 兼容示例和 API 密钥入口</a></td></tr>
+<tr><td>百度千帆文心</td><td><code>ernie-4.5-turbo-128k</code></td><td><code>https://qianfan.baidubce.com/v2/chat/completions</code><br><a href="https://cloud.baidu.com/doc/qianfan-api/s/Zmwbqlflm">查千帆文本生成文档和可用模型</a></td></tr>
+</tbody></table></div>
+<p>接口地址填写完整的请求路径。速纪通过 <code>{model}</code> 和 <code>{prompt}</code> 填入模型和会议提示词。结果路径通常是 <code>choices.0.message.content</code>。换成其他接口时，核对官方示例的请求体和返回字段，再测试连接。</p>
+<h2>本机工具</h2>
+<p>下拉选工具，速纪会自动填入非交互启动参数。需要更换模型或调整参数时，展开「高级设置」。一格对应一个参数，模型选项和值分两格填。<code>{prompt}</code> 是速纪注入纪要提示词的位置。</p>
+<ul>
+<li><a href="https://qwenlm.github.io/qwen-code-docs/en/users/features/headless/">Qwen Code 非交互参数</a>，也可在终端运行 <code>qwen --help</code>。按官方登录提示完成授权；需要切换供应方时可在 qwen 里输入 <code>/auth</code>。</li>
+<li><a href="https://moonshotai.github.io/kimi-code/en/reference/kimi-command">Kimi Code 命令参考</a>，也可运行 <code>kimi --help</code> 查看当前版本。</li>
+<li>其他工具可在终端运行已选工具的 <code>--help</code>，优先查找非交互模式、纯文本输出和模型选项。更新后回到速纪测试连接。</li>
+</ul>
+</article></main></body></html>

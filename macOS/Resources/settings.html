@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'"><title>速纪 · 设置</title><link rel="stylesheet" href="settings.css"><link rel="stylesheet" href="settings.report.css"></head>
+<body><div class="water" aria-hidden="true"><i></i><b></b></div><svg class="symbols" aria-hidden="true"><defs><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.6 7.3M3 4v6h6M12 7v5l3 2"/></symbol><symbol id="i-model" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></symbol><symbol id="i-prompt" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h6M8 16h4"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h.2M10 9h.2M14 9h.2M18 9h.2M6 12h.2M10 12h.2M14 12h.2M18 12h.2M8 15.5h8"/></symbol><symbol id="i-import" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 14v4a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-4"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="2.5" y="5" width="14" height="14" rx="3"/><path d="m16.5 10 5-3v10l-5-3"/></symbol><symbol id="i-wave" viewBox="0 0 24 24"><path d="M3 10v4M7.5 6.5v11M12 3v18M16.5 7v10M21 10v4"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3.5 6.5h17M9 6V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V6M6 7l1 12a1.8 1.8 0 0 0 1.8 1.5h6.4A1.8 1.8 0 0 0 17 19l1-12M10 10.5v6M14 10.5v6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5.5-6 6.5 6 6.5"/></symbol><symbol id="i-disk" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3M8 20h8"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol></defs></svg><nav aria-label="设置主菜单"><div class="brand"><img class="brandmark" src="settings.brand.png" width="40" height="40" alt=""><div>速纪<small lang="en">MicWink</small></div></div><small class="navlabel">设置</small><button id="navH" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-history"/></svg>会议历史</button><button id="navC" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-model"/></svg>模型配置</button><button id="navP" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-prompt"/></svg>提示词配置</button><button id="navK" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>快捷键</button><div class="local"><svg class="icon" aria-hidden="true"><use href="#i-disk"/></svg>录音保存在此 Mac</div></nav><main><p id="error" role="alert"></p><p id="notice" role="status"></p>
+<section id="history"><header><div><small class="eyebrow">资料库</small><h1>会议历史</h1><p>回听原声，查看逐字稿和会议纪要。</p></div>
+<button id="importMedia" type="button" class="primary" title="导入音视频并生成纪要（⌘O）" aria-keyshortcuts="Meta+O"><svg class="icon" aria-hidden="true"><use href="#i-import"/></svg>导入音视频</button>
+</header>
+<div id="importCard" class="card" hidden>
+  <div class="import-copy"><strong id="importName"></strong>
+    <div class="import-line"><span id="importStatus" role="status">正在提取音频</span><progress id="importProgress" aria-label="提取音频进度" max="100"></progress></div>
+  </div>
+  <button id="cancelImport" type="button" class="quiet">取消</button>
+</div>
+<div id="recordingOptions" class="card"><details id="shortFilter"><summary>短录音过滤 <span id="filterBadge"></span></summary>
+<p id="filterHelp">从下一次录音起，不足设定时长的录音会移到废纸篓，不转写、不生成纪要。填 0 可关闭，已有会议不受影响。</p>
+<form id="filterForm"><label for="filterSeconds">过滤时长</label><input id="filterSeconds" type="number" min="0" step="1" required disabled aria-describedby="filterHelp"><span>秒</span><button id="saveFilter" type="submit" disabled>保存</button><span id="filterStatus" role="status"></span></form></details><div id="autoMinutesSetting" class="setting-line"><label for="auto"><strong>结束 5 秒后自动生成纪要</strong></label><button id="enableMinutesNotices" type="button" class="quiet" hidden>通知设置</button><input id="auto" type="checkbox" disabled></div></div><div id="historySummary" class="section-title"><h2>全部会议</h2><span id="total" class="count"></span></div><div id="list"></div><div id="detail" hidden><button id="back" class="quiet"><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg>返回所有会议</button><div class="card detail-card"><h2 id="title"></h2><p id="meta"></p><div class="actions" id="meetingActions" role="group" aria-label="会议操作"><button id="play">播放录音</button><button id="reveal">显示原录音</button><button id="process" class="primary">转写并整理</button><button id="redoTranscription" title="使用当前配置的转写方式" hidden><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>重新转写</button><button id="deleteDetail" class="danger"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>删除</button><details id="meetingMore" hidden><summary aria-label="更多会议操作">更多<span aria-hidden="true">⌄</span></summary><div id="meetingExtra"></div></details></div><p id="reason" class="hint"></p></div><div class="tabs"><button id="tabM" aria-pressed="true">会议纪要</button><button id="tabT" aria-pressed="false">逐字稿</button><button id="tabD" aria-pressed="false" hidden>历史听写稿</button></div><details id="meetingPromptPanel" hidden><summary>本场纪要提示词</summary>
+<label class="check"><input id="useMeetingPrompt" type="checkbox">为这场会议单独设置</label>
+<label id="meetingPromptField" hidden>纪要提示词<textarea id="meetingPromptText" class="prompt-editor" rows="5"></textarea></label>
+<div class="actions"><button id="saveMeetingPrompt">保存本场设置</button><span id="meetingPromptStatus" role="status"></span></div>
+</details><div id="reportActions" role="group" aria-label="编辑和导出会议纪要" hidden>
+  <div class="report-exports"><span class="export-label">另存为</span><button data-format="html">HTML 网页</button><button data-format="pdf">PDF 文档</button><button data-format="md">Markdown</button></div>
+  <button id="editMinutesBody" type="button">编辑纪要</button>
+</div>
+<div id="revisionBar" hidden>
+  <span id="revisionStatus" role="status"></span>
+  <button id="undoRegeneration" class="quiet" type="button" hidden>撤销重新生成</button>
+</div>
+<form id="minutesEditorForm" class="card" hidden>
+  <label for="minutesEditorBody">纪要正文</label>
+  <p class="hint">改一处人名或术语，纪要模型会同步更新本场相关内容。逐字稿保持原样。</p>
+  <textarea id="minutesEditorBody" class="prompt-editor" rows="14" required></textarea>
+  <div class="actions">
+    <button id="syncMinutesBody" type="submit" class="primary">保存并重新生成</button>
+    <button id="saveMinutesBody" type="submit">仅保存</button>
+    <button id="cancelMinutesBody" type="button">取消</button>
+  </div>
+</form>
+<div id="minutesReport" hidden></div><article id="document" class="card"></article></div></section>
+<section id="config" hidden>
+<header><div><h1 id="configTitle" tabindex="-1">模型配置</h1><p id="setupIntro" hidden>测试并保存纪要模型。允许通知后，纪要生成时会提醒你。</p></div></header>
+<div id="modelTabs" class="tabs"><button id="tabL" aria-pressed="true"><span id="minutesTick" class="verified-tick" aria-hidden="true" hidden>✓</span>纪要模型</button><button id="tabA" aria-pressed="false"><span id="speechTick" class="verified-tick" aria-hidden="true" hidden>✓</span>录音转写</button></div>
+<div id="llm" class="card"><div id="minutesSummary" hidden>
+<span id="summaryIcon" class="model-terminal" aria-hidden="true">›_</span><div class="summary-copy" role="status"><strong id="minutesName"></strong><small id="minutesState"></small></div><button type="button" id="editMinutes" aria-controls="minutesEditor">编辑配置 <span aria-hidden="true">›</span></button>
+</div><div id="minutesEditor">
+<div class="choice-field">
+  <label id="mode-label" for="mode">纪要生成方式</label>
+  <select id="mode" aria-describedby="modeHelp">
+    <option value="cli" data-help="选择 Codex、Claude Code 等工具。已安装并登录的工具可以直接测试连接。">使用 AI 命令行工具</option>
+    <option value="api" data-help="选择模型服务商，填入该服务的 API 密钥。">使用 API 密钥</option>
+  </select>
+</div>
+<p id="modeHelp"></p>
+<div id="cli">
+<div class="choice-field"><label id="minutesCLI-label" for="minutesCLI">选择工具</label><select id="minutesCLI"><option value="">请选择</option><option value="custom">手动配置</option></select></div>
+<div class="cli-setup-feedback">
+  <button id="startCLISetupButton" type="button" hidden>安装并登录</button>
+  <span id="cliVerified" class="verified-tick" role="img" aria-label="连接测试通过" hidden>✓</span>
+  <span id="cliSetupStatus" role="status"></span>
+  <button id="refreshCLISetup" type="button" class="quiet" hidden>重新检测</button>
+</div>
+<details id="cliAdvanced"><summary>高级设置</summary>
+<div class="parameters-line" tabindex="0" aria-label="命令路径与启动参数">
+  <label class="parameter-command" for="cliPath">命令名称或路径<input id="cliPath" placeholder="例如 codex" spellcheck="false" autocapitalize="off"></label>
+  <button id="choose" type="button">选择文件</button>
+  <div id="cliArgList" role="group" aria-label="启动参数"></div>
+  <button type="button" id="addArg" class="quiet">＋ 添加参数</button>
+</div>
+<p id="argsWarning" hidden>原有参数格式有误，请重新添加。</p>
+</details></div>
+<div id="llmApi" hidden>
+<p id="apiMinutesPrivacy">生成纪要时，逐字稿会发送给所选服务。</p>
+<div class="choice-field"><label id="llmPreset-label" for="llmPreset">选择 API 服务</label><select id="llmPreset"><option value="">选择服务</option><option value="deepseek">DeepSeek</option><option value="qwen">通义千问 · 阿里云百炼</option><option value="kimi">Kimi · 月之暗面</option><option value="glm">GLM · 智谱</option><option value="doubao">豆包 · 火山方舟</option><option value="minimax">MiniMax</option><option value="hunyuan">腾讯混元</option><option value="ernie">文心 · 百度千帆</option><option value="custom">手动配置</option></select></div>
+<label id="llmKeyField" hidden>API 密钥<input id="llmToken" type="password" autocomplete="off" placeholder="留空沿用此地址已保存的密钥"></label>
+<details id="llmApiAdvanced"><summary>高级设置</summary>
+<div class="parameters-line" tabindex="0" aria-label="在线纪要参数">
+<label class="parameter-address">接口地址<input id="llmURL" type="url" placeholder="https://…" spellcheck="false"></label>
+<label class="parameter-model">模型 ID<input id="llmModel" spellcheck="false"></label>
+<label class="parameter-path">结果字段路径<input id="llmPath" value="choices.0.message.content"></label>
+<label class="parameter-json">JSON 请求模板<textarea id="llmBody" rows="1" wrap="off" spellcheck="false">{"model":"{model}","messages":[{"role":"user","content":"{prompt}"}]}</textarea></label>
+<label class="parameter-headers">自定义请求头（JSON）<input id="llmHeaders" type="password" autocomplete="off" placeholder='例如 {"X-API-Key":"…"}'></label>
+<label class="check parameter-clear"><input id="llmClear" type="checkbox">移除已保存凭据</label>
+</div>
+</details></div>
+<button id="openModelGuide" type="button" class="quiet">查看模型配置指南 ↗</button>
+</div></div>
+<div id="asr" class="card" hidden><div id="speechSummary" hidden>
+<span class="model-terminal" aria-hidden="true"><svg class="icon"><use href="#i-wave"/></svg></span><div class="summary-copy" role="status"><strong id="speechName"></strong><small id="speechState"></small></div><button type="button" id="editSpeech" aria-controls="speechEditor">编辑配置 <span aria-hidden="true">›</span></button>
+</div><div id="speechEditor"><div class="choice-field"><label id="asrEngine-label" for="asrEngine">转写方式</label><select id="asrEngine"><option value="paraformer" data-detail="本机离线">Paraformer</option><option value="local" data-detail="本机离线">Whisper</option><option value="api" data-detail="语音识别服务">自定义 API</option></select></div>
+<div id="localAsr" class="info"><span id="localState" role="status">正在检查模型…</span><div class="actions"><button id="getModel" hidden disabled>下载模型</button><button id="importModel" hidden disabled>导入模型文件</button></div></div>
+<div id="apiAsr" hidden><p>将所选录音分段发送到配置的服务。接口需在本次请求中返回文字。</p><div class="endpoint-grid"><label>接口地址<input id="asrURL" type="url" placeholder="https://…"></label><label>模型名称（可选）<input id="asrModel"></label></div><label>API 密钥<input id="asrToken" type="password" autocomplete="off" placeholder="可选，留空沿用此地址的密钥"></label>
+<details><summary>高级设置</summary><label>自定义请求头（JSON）<input id="asrHeaders" type="password" autocomplete="off" placeholder='例如 {"X-API-Key":"…"}'></label><label class="check"><input id="asrClear" type="checkbox">移除此地址已保存的凭据</label><div class="choice-field"><label id="asrFormat-label" for="asrFormat">请求类型</label><select id="asrFormat"><option value="multipart" data-detail="Multipart">文件表单</option><option value="json" data-detail="Base64 音频">JSON</option></select></div><div id="multi"><label>录音文件字段<input id="fileField" value="file"></label><label>模型字段<input id="modelField" value="model"></label></div><label id="jsonASR" hidden>JSON 模板<textarea id="asrBody" rows="3">{"model":"{model}","audio":"{audio_base64}"}</textarea></label><label>文字结果字段路径<input id="asrPath" value="text"></label><p>{audio_base64} 代表录音，{model} 代表模型名称。服务直接返回文字时，结果字段留空。</p></details>
+</div></div></div>
+<footer id="configFooter">
+<div class="model-actions"><button id="testL">测试连接</button><button id="testA" title="使用速纪自带的语音样本">测试转写</button><button id="save" class="primary">保存配置</button></div>
+<span id="testLResult" class="model-status" role="status"></span><span id="testAResult" class="model-status" role="status"></span>
+</footer></section>
+<section id="prompts" hidden><header><h1>提示词配置</h1></header>
+<div class="card prompt-card"><label for="globalPrompt">默认纪要提示词</label><p id="promptHint">写下你希望纪要包含的内容和排版。生成纪要时，速纪会自动附上逐字稿。</p>
+<textarea id="globalPrompt" class="prompt-editor" rows="7" aria-describedby="promptHint"></textarea>
+<div class="prompt-tools"><button id="resetPrompt" disabled class="quiet">恢复内置提示词</button></div></div>
+<footer><button id="savePrompt" disabled class="primary">保存提示词</button><span id="promptStatus" role="status"></span></footer></section>
+<section id="shortcut" hidden><header><div><small class="eyebrow">操作偏好</small><h1>快捷键</h1><p>用同一组按键开始和完成会议记录。</p></div></header><div class="card keycard"><div class="key-label">录音快捷键</div><kbd id="combination" aria-live="polite">⌥R</kbd><div class="key-choice"><button id="capture">录入其他组合键</button><button id="useDefault" class="quiet">使用推荐键 ⌥R</button></div></div>
+<div class="card switches"><label class="setting-line"><span><strong>启用全局快捷键</strong><small>使用其他应用时也能开始录音。</small></span><input type="checkbox" id="keyEnabled"></label>
+<label class="setting-line"><span><strong>登录 Mac 时自动启用快捷键</strong><small>只启动快捷键助手，麦克风保持关闭。</small></span><input type="checkbox" id="keyLogin"></label></div>
+<footer><button id="saveKey" class="primary">保存快捷键</button><span id="keyResult" role="status"></span></footer><button id="openLogin" hidden>打开系统登录项设置</button></section></main><script src="settings.choices.js"></script><script src="settings.js"></script></body></html>
